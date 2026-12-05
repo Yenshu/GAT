@@ -1,0 +1,28 @@
+name: RNNoise model
+description: Download (or restore from cache) the RNNoise model archive named in third_party/rnnoise/model_version.
+outputs:
+  archive:
+    description: Absolute path of rnnoise_data-<hash>.tar.gz, for -DRNNOISE_MODEL_ARCHIVE
+    value: ${{ steps.fetch.outputs.archive }}
+runs:
+  using: composite
+  steps:
+    - id: hash
+      shell: bash
+      run: echo "hash=$(tr -d '[:space:]' < third_party/rnnoise/model_version)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      with:
+        path: rnnoise-model
+        key: rnnoise-model-${{ steps.hash.outputs.hash }}
+        enableCrossOsArchive: true
+    - id: fetch
+      shell: bash
+      run: |
+        name=rnnoise_data-${{ steps.hash.outputs.hash }}.tar.gz
+        mkdir -p rnnoise-model
+        if [ ! -f "rnnoise-model/$name" ]; then
+          curl -fsSL --retry 3 -o "rnnoise-model/$name" "https://media.xiph.org/rnnoise/models/$name"
+        fi
+        dir=$PWD
+        if command -v cygpath >/dev/null; then dir=$(cygpath -m "$dir"); fi
+        echo "archive=$dir/rnnoise-model/$name" >> "$GITHUB_OUTPUT"

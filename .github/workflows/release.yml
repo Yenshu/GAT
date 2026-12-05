@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-latest
+            cmake_args: -DPA_USE_JACK=OFF
+          - target: windows-x64
+            os: windows-latest
+            cmake_args: -A x64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libasound2-dev xorg-dev libgl1-mesa-dev
+
+      - id: model
+        uses: ./.github/actions/rnnoise-model
+
+      - name: Version
+        shell: bash
+        run: |
+          # v: archive name without the "v" prefix; FV: footer version string.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            v=${GITHUB_REF_NAME#v}; fv=$GITHUB_REF_NAME
+          else
+            v=dev-${GITHUB_SHA::7}; fv=$v
+          fi
+          echo "PKG=GimmickAudioTool-$v-${{ matrix.target }}" >> "$GITHUB_ENV"
+          echo "FV=$fv" >> "$GITHUB_ENV"
+
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S . -B build ${{ matrix.cmake_args }} \
+            -DGAT_FETCH_PORTAUDIO=ON \
+            -DGAT_WERROR=ON \
+            -DGAT_VERSION="$FV" \
+            -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Tests
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+      - name: Package
+        uses: ./.github/actions/package
+        with:
+          pkg: ${{ env.PKG }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PKG }}
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true

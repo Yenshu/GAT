@@ -1,0 +1,2 @@
+# Shipped as-is next to the GUI and read by the Licenses popup; keep LF on Windows checkouts.
+third_party/licenses/* text eol=lf

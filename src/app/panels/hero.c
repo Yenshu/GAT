@@ -1,0 +1,47 @@
+#include "app/app_internal.h"
+
+#include "app/theme/colors.h"
+#include "app/ui.h"
+
+/* icon.c's bar ratios scaled by `amp`; `flat` 1 = identical pills, 0 = stepped icon heights. */
+static void draw_waveform(struct nk_command_buffer *canvas, struct nk_rect area,
+                         float amp, float flat, struct nk_color color)
+{
+    static const float bar_off[5] = {-2.0f, -1.0f, 0.0f, 1.0f, 2.0f};
+    static const float bar_h[5] = {0.34f, 0.62f, 1.0f, 0.55f, 0.38f};
+    float cx = area.x + area.w * 0.5f, cy = area.y + area.h * 0.5f;
+    float s = area.h, pitch = s * 0.19f, bw = s * 0.11f, maxh = s * 0.62f;
+    int i;
+
+    for (i = 0; i < 5; i++) {
+        float rel = bar_h[i] + (1.0f - bar_h[i]) * flat;
+        float bh = NK_MAX(SC(2.0f), rel * maxh * amp);
+        float x = cx + bar_off[i] * pitch - bw * 0.5f;
+
+        nk_fill_rect(canvas, nk_rect(x, cy - bh * 0.5f, bw, bh), 0.0f, color);
+    }
+}
+
+void hero_draw(struct nk_context *ctx, App *app)
+{
+    static const struct nk_color panel = SUEDE_PANEL;
+    static const struct nk_color cream = SUEDE_CREAM;
+    struct nk_command_buffer *canvas;
+    struct nk_rect cell, mark;
+    float target, amp, flat, mh;
+
+    if (nk_widget(&cell, ctx) == NK_WIDGET_INVALID)
+        return;
+    canvas = nk_window_get_canvas(ctx);
+    /* The icon's rounded square: corner radius 0.22 of the side (icon.c). */
+    nk_fill_rect(canvas, cell, cell.h * 0.22f, panel);
+
+    /* Eased so the bars don't snap between the 100 ms stats refreshes. */
+    target = app->running ? app->stats.vad : 0.0f;
+    app->vad_draw += (target - app->vad_draw) * 0.35f;
+    amp = 0.2f + 0.8f * app->vad_draw;
+    flat = 1.0f - NK_MIN(1.0f, app->vad_draw * 1.5f);
+    mh = cell.h;
+    mark = nk_rect(cell.x + (cell.w - mh) * 0.5f, cell.y, mh, mh);
+    draw_waveform(canvas, mark, amp, flat, cream);
+}

@@ -1,0 +1,28 @@
+name: Package
+description: >-
+  Install the built executable into stage/<pkg>, copy README and licenses,
+  smoke-check the binary and create dist/<pkg>.zip (Windows) or dist/<pkg>.tar.gz (Linux/macOS).
+inputs:
+  pkg:
+    description: Archive name, e.g. GimmickAudioTool-<version>-<target>
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pkg='${{ inputs.pkg }}'
+        cmake --install build --config Release --prefix "stage/$pkg"
+        cp README.md LICENSE "stage/$pkg/"
+        cp third_party/licenses/LICENSE-*.txt "stage/$pkg/"
+        exe="stage/$pkg/GimmickAudioTool"
+        [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"
+        "$exe" --help
+        if [ "$RUNNER_OS" = Linux ]; then ldd "$exe"; fi
+        if [ "$RUNNER_OS" = macOS ]; then lipo -archs "$exe"; otool -L "$exe"; fi
+        mkdir dist
+        if [ "$RUNNER_OS" = Windows ]; then
+          (cd stage && 7z a -tzip "../dist/$pkg.zip" "$pkg")
+        else
+          tar -C stage -czf "dist/$pkg.tar.gz" "$pkg"
+        fi

@@ -1,0 +1,87 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - CMakeLists.txt
+      - .gitmodules
+      - src/**
+      - tests/**
+      - third_party/rnnoise
+      - third_party/rnnoise/**
+      - .github/workflows/linux.yml
+      - .github/actions/rnnoise-model/**
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - CMakeLists.txt
+      - .gitmodules
+      - src/**
+      - tests/**
+      - third_party/rnnoise
+      - third_party/rnnoise/**
+      - .github/workflows/linux.yml
+      - .github/actions/rnnoise-model/**
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux GCC (system PortAudio)
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config portaudio19-dev libasound2-dev \
+            xorg-dev libgl1-mesa-dev
+
+      - id: model
+        uses: ./.github/actions/rnnoise-model
+
+      - name: Configure
+        env:
+          CC: gcc
+        run: |
+          cmake -S . -B build \
+            -DGAT_WERROR=ON \
+            -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: PCM tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke test
+        run: |
+          build/GimmickAudioTool --help
+          build/GimmickAudioTool --version
+
+      # GUI-only sources need Nuklear/GLFW/X11 headers and are left out; extend the
+      # exclusions when adding GUI-only directories under src/. Windows/macOS-only
+      # sources (*_win32.c, *_macos.c) are only compiled on their OS.
+      - name: gcc/clang -std=c11 -pedantic
+        run: |
+          for cc in gcc clang; do
+            $cc -std=c11 -pedantic -Wall -Wextra -Wvla -Wdeclaration-after-statement -Werror -fsyntax-only \
+              $(pkg-config --cflags portaudio-2.0) -Ithird_party/rnnoise/include -Isrc \
+              $(find src tests -name '*.c' \
+                  ! -path 'src/app/*' ! -path 'src/assets/*' ! -path 'src/nuklear/*' \
+                  ! -name 'main.c' ! -name 'dock.c' ! -name 'dock_x11.c' ! -name 'tray_*.c' \
+                  ! -name '*_win32.c' ! -name '*_macos.c' -print)
+            echo "$cc ok"
+          done

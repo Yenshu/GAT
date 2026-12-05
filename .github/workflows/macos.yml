@@ -1,0 +1,110 @@
+# macOS builds are manual only (Actions > macOS > Run workflow): hosted macOS
+# minutes are the most expensive. The default package mode builds only the
+# universal archive; choose test or both when the extra validation job is needed.
+# Set release_tag to attach the universal binary to an existing release.
+name: macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label
+        type: choice
+        options: [macos-15-intel, macos-latest]
+        default: macos-15-intel
+      mode:
+        description: What to run
+        type: choice
+        options: [package, test, both]
+        default: package
+      release_tag:
+        description: Existing release tag to upload the archive to (e.g. v0.1.0); empty = artifact only
+        type: string
+        default: ''
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  homebrew:
+    name: macOS (Homebrew PortAudio)
+    if: ${{ inputs.mode != 'package' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - run: brew install pkg-config portaudio
+      - id: model
+        uses: ./.github/actions/rnnoise-model
+      - name: Build
+        run: |
+          cmake -S . -B build -DGAT_WERROR=ON \
+            -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
+          cmake --build build --parallel
+      - name: PCM tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Smoke test
+        run: |
+          build/GimmickAudioTool --help
+          build/GimmickAudioTool --version
+
+  universal:
+    name: Build macos-universal
+    if: ${{ inputs.mode != 'test' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag || github.sha }}
+          submodules: recursive
+      - id: model
+        uses: ./.github/actions/rnnoise-model
+      - name: Version
+        run: |
+          if [ -n "$TAG" ]; then v=${TAG#v}; else v=dev-${GITHUB_SHA::7}; fi
+          echo "PKG=GimmickAudioTool-$v-macos-universal" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cmake -S . -B build "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
+            -DGAT_FETCH_PORTAUDIO=ON -DGAT_WERROR=ON \
+            -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
+          cmake --build build --config Release --parallel
+      - name: Package
+        uses: ./.github/actions/package
+        with:
+          pkg: ${{ env.PKG }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PKG }}
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" "dist/$PKG.tar.gz" --repo "$GITHUB_REPOSITORY" --clobber
+          mkdir -p sums
+          assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if grep -qx SHA256SUMS.txt <<<"$assets"; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --dir sums
+          fi
+          touch sums/SHA256SUMS.txt
+          { grep -v "  $PKG.tar.gz\$" sums/SHA256SUMS.txt || true; (cd dist && shasum -a 256 "$PKG.tar.gz"); } > sums/new.txt
+          mv sums/new.txt sums/SHA256SUMS.txt
+          cat sums/SHA256SUMS.txt
+          gh release upload "$TAG" sums/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber

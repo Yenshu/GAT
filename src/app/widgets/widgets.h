@@ -1,0 +1,65 @@
+#ifndef GAT_WIDGETS_H
+#define GAT_WIDGETS_H
+
+#include "nuklear/nk_config.h"
+#include "nuklear.h"
+
+/*
+ * Generic controls and their shared helpers, no App dependency: the buttons
+ * and the filter switch (buttons.c, filter_switch.c), the text measuring
+ * helpers (text.c) and the pointer-cursor hover tracking (cursor.c). The
+ * suede palette they draw with is in app/theme/colors.h.
+ */
+
+/* Icon glyphs in the embedded DejaVu subset (see i18n_glyph_ranges). */
+#define ICON_GEAR    "\xE2\x9A\x99" /* U+2699 GEAR */
+#define ICON_REFRESH "\xE2\x9F\xB3" /* U+27F3 CLOCKWISE GAPPED CIRCLE ARROW */
+
+/*
+ * Pointer-cursor tracking for the frame: which shape the pointer needs.
+ * ui_run shows the OS pointing hand when `hand` is set, the "not allowed"
+ * circle when `no` is set.
+ */
+typedef struct {
+    int hand; /* an enabled clickable control is hovered */
+    int no;   /* a disabled control is hovered */
+} UiCursor;
+
+/*
+ * Records hover of the next widget's cell into *cur — call it immediately
+ * before a clickable widget, it peeks the cell Nuklear is about to hand
+ * out and tells enabled from nk_widget_disable()-wrapped cells.
+ */
+void click_cursor(struct nk_context *ctx, UiCursor *cur);
+
+/*
+ * Same for a window's right titlebar button (a popup's X, the pinned
+ * window's minus): nk_begin draws it without a widget cell, so the rect is
+ * reproduced from the header metrics. `bounds` is the window rect, e.g.
+ * nk_window_get_bounds(); titlebar buttons are never disabled.
+ */
+void title_button_cursor(struct nk_context *ctx, struct nk_rect bounds, UiCursor *cur);
+
+/* Draws text, one wrapped label per line, in rows sized to fit. */
+void text_block(struct nk_context *ctx, const char *text, struct nk_color color);
+
+/* Rendered width of a label in the current font. */
+float text_width(struct nk_context *ctx, const char *s);
+
+/* Width of a label inside a button cell: text plus the button's side padding. */
+float button_label_width(struct nk_context *ctx, const char *label);
+
+/* On/off pill switch; the whole cell is the click target. Non-zero when toggled. */
+int ui_filter_switch(struct nk_context *ctx, int *on);
+
+/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled. */
+int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
+                   int enabled, struct nk_vec2 hot_pad, UiCursor *cur);
+
+/* Not for an already disabled section: its disable_end re-enables. */
+int ui_button(struct nk_context *ctx, const char *label, int enabled, UiCursor *cur);
+
+/* Primary action button: the tan accent, or the muted-red one when `danger`. */
+int ui_action_button(struct nk_context *ctx, const char *label, int danger, UiCursor *cur);
+
+#endif

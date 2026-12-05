@@ -1,0 +1,72 @@
+name: Windows
+
+# Runs on pushes to main (not on pull requests: hosted Windows minutes are more
+# expensive), so a Win32/MSVC break is caught after merge instead of at release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - CMakeLists.txt
+      - .gitmodules
+      - src/**
+      - tests/**
+      - third_party/rnnoise
+      - third_party/rnnoise/**
+      - .github/workflows/windows.yml
+      - .github/actions/rnnoise-model/**
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows MSVC (vcpkg PortAudio)
+            vcpkg: true
+          - name: Windows MSVC (FetchContent PortAudio)
+            cmake_args: -DGAT_FETCH_PORTAUDIO=ON
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install PortAudio (vcpkg)
+        if: matrix.vcpkg
+        run: |
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install portaudio:x64-windows
+          echo "VCPKG_TOOLCHAIN=$(cygpath -m "$VCPKG_INSTALLATION_ROOT")/scripts/buildsystems/vcpkg.cmake" >> "$GITHUB_ENV"
+
+      - id: model
+        uses: ./.github/actions/rnnoise-model
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -A x64 ${{ matrix.cmake_args }} \
+            ${VCPKG_TOOLCHAIN:+-DCMAKE_TOOLCHAIN_FILE=$VCPKG_TOOLCHAIN} \
+            -DGAT_WERROR=ON \
+            -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: PCM tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke test
+        run: |
+          build/Release/GimmickAudioTool.exe --help
+          build/Release/GimmickAudioTool.exe --version
