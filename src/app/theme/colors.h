@@ -1,5 +1,5 @@
-#ifndef GAT_THEME_COLORS_H
-#define GAT_THEME_COLORS_H
+#ifndef GAT_COLORS_H
+#define GAT_COLORS_H
 
 /*
  * The "blue suede" palette as braced struct nk_color initializers, shared by
@@ -8,10 +8,12 @@
  * a tan leather accent for the primary action and cream stitching text.
  */
 
-/* Status-bar chrome shared by the menubar header strip and the licenses
+/* Status-bar chrome shared by the window's header strip and the licenses
  * footer: the bar fill plus the 1px seam at its inner edge. */
 #define CHROME_BAR {30, 41, 63, 255}
 #define CHROME_SEP {72, 90, 126, 255}
+#define CHROME_TEXT_DIM {148, 158, 178, 255} /* footer text at rest */
+#define CHROME_TEXT_HOT {200, 208, 224, 255} /* footer text on hover */
 
 /* The accent button shades in theme.c deliberately differ slightly from
  * these and stay local there. */
@@ -27,5 +29,8 @@
 #define SUEDE_TAN_ACTIVE {241, 199, 135, 255}
 #define SUEDE_GREY {158, 168, 190, 255}   /* muted text, disabled icons */
 #define SUEDE_AMBER {230, 180, 80, 255}   /* notices and warnings */
+#define SUEDE_LINK {110, 165, 220, 255}   /* clickable text links */
+#define SUEDE_LINK_HOVER {150, 200, 245, 255}
+#define SUEDE_OK {130, 200, 140, 255}     /* success marks (copied checkmark) */
 
 #endif

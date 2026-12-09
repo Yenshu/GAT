@@ -38,7 +38,7 @@ void feedback_draw(struct nk_context *ctx, App *app)
     snprintf(buf, sizeof(buf), i18n_str(STR_STATS_GUI), app->stats.buffered,
              app->stats.underflows, app->stats.dropped, app->stats.overflows);
     y = box.y + box.h + SC(6.0f);
-    for (p = buf; *p; p += nl ? len + 1 : len) {
+    for (p = buf; *p; p += nl ? (size_t)(nl - p) + 1 : strlen(p)) {
         nl = strchr(p, '\n');
         len = nl ? (size_t)(nl - p) : strlen(p);
         if (len >= sizeof(line))

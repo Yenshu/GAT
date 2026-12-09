@@ -23,7 +23,7 @@
 #define HEADER_H 20  /* slim header row: icon + title left, gear menu right */
 #define FEEDBACK_H 100 /* feedback row: hero waveform + VAD box + stat lines */
 #define ICON_BTN 26  /* square icon button (the refresh glyph next to Output) */
-#define SETTINGS_W 340.0f
+#define SETTINGS_W 312.0f
 #define SETTINGS_H 254.0f
 
 typedef struct {
@@ -37,13 +37,15 @@ typedef struct {
     int in_sel;  /* position in devs, -1: none */
     int out_sel; /* position in devs, -1: auto */
     int out_missing; /* saved output is unavailable; out_sel stays -1 until the user chooses */
-    char in_name[256], out_name[256];
-    char in_api[64], out_api[64]; /* host API of the selection, to tell same-named entries apart */
+    char in_name[SETTINGS_NAME_MAX], out_name[SETTINGS_NAME_MAX];
+    char in_api[SETTINGS_API_MAX], out_api[SETTINGS_API_MAX]; /* host API of the selection, to tell same-named entries apart */
     int filter_on; /* Noise filter switch: 0 = bypass, raw mic passthrough */
     int running;
     int refresh_pending;
     EngineStats stats;
-    float vad_draw; /* smoothed stats.vad, drives the hero waveform bars */
+    float vad_draw;    /* smoothed stats.vad, drives the hero waveform bars */
+    double last_frame; /* glfwGetTime() of the previous loop iteration */
+    float frame_dt;    /* seconds since last_frame, clamped to [0, 1] */
     I18nLang lang;
     char mic[256]; /* virtual-mic name for other apps while auto output runs, "" otherwise */
     char status[1024];

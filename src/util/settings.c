@@ -1,6 +1,7 @@
 #include "settings.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +25,7 @@ static void sanitize(char *dst, size_t size, const char *src)
     dst[n] = '\0';
 }
 
-/* 0 when the whole value is a valid long, stored into *out. */
+/* 0 when the whole value is a valid long inside the int range, stored into *out. */
 static int parse_long(const char *s, long *out)
 {
     char *end;
@@ -32,8 +33,9 @@ static int parse_long(const char *s, long *out)
 
     if (!*s)
         return -1;
+    errno = 0;
     v = strtol(s, &end, 10);
-    if (*end != '\0')
+    if (errno == ERANGE || *end != '\0' || v < INT_MIN || v > INT_MAX)
         return -1;
     *out = v;
     return 0;
@@ -110,6 +112,10 @@ int settings_load(Settings *s)
         }
     }
     s->have_window_pos = got_x && got_y;
+    if (ferror(f)) {
+        fclose(f);
+        return -1;
+    }
     fclose(f);
     return 0;
 }

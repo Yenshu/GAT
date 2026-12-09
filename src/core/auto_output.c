@@ -20,7 +20,9 @@ static int find_exact(const char *name, PaDeviceIndex *out)
     int i, count = Pa_GetDeviceCount();
 
     for (i = 0; i < count; i++) {
-        if (device_has_channels(i, 0) && strcmp(Pa_GetDeviceInfo(i)->name, name) == 0) {
+        const PaDeviceInfo *info = Pa_GetDeviceInfo(i);
+
+        if (info && device_has_channels(i, 0) && strcmp(info->name, name) == 0) {
             *out = (PaDeviceIndex)i;
             return 0;
         }
@@ -55,7 +57,12 @@ static int auto_output(Engine *e, VirtualMic *vmic, PaDeviceIndex in_dev, PaDevi
     }
     for (i = 0; i < sizeof(known_cables) / sizeof(known_cables[0]); i++) {
         for (dev = 0; dev < count; dev++) {
-            const char *name = Pa_GetDeviceInfo(dev)->name;
+            const PaDeviceInfo *info = Pa_GetDeviceInfo(dev);
+            const char *name;
+
+            if (!info)
+                continue;
+            name = info->name;
 
             /* Skip the mic itself, e.g. a BlackHole device used as the input. */
             if (!device_has_channels(dev, 0) ||

@@ -91,6 +91,8 @@ int main(void)
     CHECK(i18n_lang() == I18N_DE, "GAT_LANG=de -> i18n_lang() %d", i18n_lang());
     i18n_set_lang(I18N_EN);
     CHECK(i18n_lang() == I18N_EN, "i18n_set_lang(I18N_EN) -> %d", i18n_lang());
+    i18n_set_lang(I18N_LANG_COUNT);
+    CHECK(i18n_lang() == I18N_EN, "i18n_set_lang(out of range) -> %d", i18n_lang());
 
     for (lang = I18N_EN; lang < I18N_LANG_COUNT; lang++) {
         const char *name = i18n_lang_name(lang);

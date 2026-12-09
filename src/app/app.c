@@ -54,6 +54,17 @@ static void on_glfw_error(int code, const char *desc)
     fprintf(stderr, "GLFW error %d: %s\n", code, desc);
 }
 
+void app_apply_saved_language(void)
+{
+    Settings settings;
+    int lang;
+
+    settings_load(&settings);
+    lang = i18n_lang_from_code(settings.language);
+    if (lang >= 0)
+        i18n_set_lang((I18nLang)lang);
+}
+
 void app_render(GLFWwindow *win)
 {
     int fb_w, fb_h;
@@ -72,15 +83,11 @@ int ui_run(void)
     GLFWwindow *win;
     struct nk_context *ctx;
     int width, height;
+    int rc = 0;
 
     /* Saved language applies before the window is created, so the title matches. */
+    app_apply_saved_language();
     settings_load(&settings);
-    {
-        int lang = i18n_lang_from_code(settings.language);
-
-        if (lang >= 0)
-            i18n_set_lang((I18nLang)lang);
-    }
     /* One copy of the app at a time. */
     if (!instance_acquire()) {
         fprintf(stderr, "%s\n", i18n_str(STR_ALREADY_RUNNING));
@@ -107,10 +114,8 @@ int ui_run(void)
     g_app.engine = engine_create();
     if (!g_app.engine) {
         fprintf(stderr, "%s\n", i18n_str(STR_OUT_OF_MEMORY));
-        instance_release();
-        nk_glfw3_shutdown();
-        glfwTerminate();
-        return 1;
+        rc = 1;
+        goto out;
     }
     engine_set_log(g_app.engine, app_on_log, &g_app);
     engine_set_enabled(g_app.engine, g_app.filter_on);
@@ -138,8 +143,18 @@ int ui_run(void)
     if (g_app.to_tray)
         app_apply_to_tray(&g_app);
 
+    g_app.last_frame = glfwGetTime();
     while (!glfwWindowShouldClose(win) && !g_quit) {
+        double now;
+
         glfwWaitEventsTimeout(0.1);
+        now = glfwGetTime();
+        g_app.frame_dt = (float)(now - g_app.last_frame);
+        if (g_app.frame_dt < 0.0f)
+            g_app.frame_dt = 0.0f;
+        else if (g_app.frame_dt > 1.0f)
+            g_app.frame_dt = 1.0f;
+        g_app.last_frame = now;
         tray_poll(g_app.tray);
         app_frame_housekeeping(&g_app);
         if (g_app.running) {
@@ -166,8 +181,10 @@ int ui_run(void)
     }
 
     app_save_settings(&g_app);
+out:
     tray_destroy(g_app.tray);
-    engine_stop(g_app.engine);
+    if (g_app.engine)
+        engine_stop(g_app.engine);
     app_release_vmic(&g_app);
     engine_free(g_app.engine);
     licenses_free();
@@ -177,5 +194,5 @@ int ui_run(void)
     glfwDestroyWindow(win);
     glfwTerminate();
     instance_release();
-    return 0;
+    return rc;
 }

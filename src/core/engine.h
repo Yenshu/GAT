@@ -73,8 +73,8 @@ int engine_auto_output(Engine *e, VirtualMic *vmic, PaDeviceIndex in_dev, PaDevi
 
 /*
  * Opens and starts in_dev -> RNNoise -> out_dev without waiting for capture
- * data: playback outputs silence (counted as underflow) until it arrives. The ring
- * buffer is capped at ENGINE_MAX_BUFFERED. On failure the streams are closed
+ * data: playback outputs silence (counted as underflow) until it arrives. The
+ * backlog is capped at ENGINE_MAX_BUFFERED. On failure the streams are closed
  * again.
  */
 int engine_start(Engine *e, PaDeviceIndex in_dev, PaDeviceIndex out_dev,

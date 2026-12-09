@@ -41,7 +41,7 @@ static int plist_path(char *buf, size_t size)
 
 int autostart_enabled(void)
 {
-    char path[PLIST_PATH_MAX];
+    char path[PLIST_PATH_MAX + 64];
 
     if (plist_path(path, sizeof(path)) != 0)
         return 0;
@@ -84,7 +84,7 @@ static int write_plist(FILE *f, const char *exe)
 
 int autostart_set(int on)
 {
-    char path[PLIST_PATH_MAX], dir[PLIST_PATH_MAX], exe[PLIST_PATH_MAX];
+    char path[PLIST_PATH_MAX + 64], dir[PLIST_PATH_MAX], exe[PLIST_PATH_MAX];
     FILE *f;
     int rc = 0;
 

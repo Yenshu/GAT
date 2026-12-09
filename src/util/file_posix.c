@@ -54,12 +54,12 @@ int file_make_dirs(const char *path)
 
 int file_remove(const char *path)
 {
-    return remove(path);
+    return remove(path) == 0 ? 0 : -1;
 }
 
 int file_replace(const char *path, const char *temp)
 {
-    return rename(temp, path);
+    return rename(temp, path) == 0 ? 0 : -1;
 }
 
 #if defined(__APPLE__)

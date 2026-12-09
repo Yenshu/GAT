@@ -1,5 +1,7 @@
 #include "app/app_internal.h"
 
+#include <math.h>
+
 #include "app/theme/colors.h"
 #include "app/ui.h"
 
@@ -36,9 +38,10 @@ void hero_draw(struct nk_context *ctx, App *app)
     /* The icon's rounded square: corner radius 0.22 of the side (icon.c). */
     nk_fill_rect(canvas, cell, cell.h * 0.22f, panel);
 
-    /* Eased so the bars don't snap between the 100 ms stats refreshes. */
+    /* Eased so the bars don't snap between the 100 ms stats refreshes;
+     * frame-rate independent (0.35 per 100 ms). */
     target = app->running ? app->stats.vad : 0.0f;
-    app->vad_draw += (target - app->vad_draw) * 0.35f;
+    app->vad_draw += (target - app->vad_draw) * (1.0f - powf(0.65f, app->frame_dt / 0.1f));
     amp = 0.2f + 0.8f * app->vad_draw;
     flat = 1.0f - NK_MIN(1.0f, app->vad_draw * 1.5f);
     mh = cell.h;

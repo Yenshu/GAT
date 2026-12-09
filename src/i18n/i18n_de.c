@@ -48,7 +48,7 @@ const char *const i18n_strings_de[STR_COUNT] = {
         "nur für dich wieder.",
     [STR_ERR_PA_INIT] = "Pa_Initialize fehlgeschlagen: %s",
     [STR_ERR_NO_INIT] = "PortAudio ist nicht initialisiert.",
-    [STR_ERR_GAT] = "Rauschunterdrückung konnte nicht initialisiert werden.",
+    [STR_ERR_DENOISER] = "Rauschunterdrückung konnte nicht initialisiert werden.",
     [STR_ERR_OPEN_IN] = "Eingabegerät %d konnte nicht geöffnet werden: %s",
     [STR_ERR_OPEN_OUT] = "Ausgabegerät %d konnte nicht geöffnet werden: %s",
     [STR_ERR_START_CAP] = "Aufnahme konnte nicht gestartet werden: %s",
@@ -85,4 +85,5 @@ const char *const i18n_strings_de[STR_COUNT] = {
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (nicht verfügbar)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "Ausgabe \"%s\" ist nicht verfügbar. Wähle Auto oder eine andere Ausgabe.",
+    [STR_ERR_OPEN_BROWSER] = "Es konnte kein Webbrowser geöffnet werden.",
 };

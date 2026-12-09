@@ -28,7 +28,7 @@ typedef enum {
     /* main.c: --help */
     STR_USAGE,
 
-    /* engine.c: errors and log lines */
+    /* engine.c, devices.c and auto_output.c: errors and log lines */
     STR_ERR_INVALID_IN_IDX,
     STR_ERR_INVALID_OUT_IDX,
     STR_ERR_NO_IN_CH,
@@ -44,7 +44,7 @@ typedef enum {
     STR_CABLE_ALT,
     STR_ERR_PA_INIT,
     STR_ERR_NO_INIT,
-    STR_ERR_GAT,
+    STR_ERR_DENOISER,
     STR_ERR_OPEN_IN,
     STR_ERR_OPEN_OUT,
     STR_ERR_START_CAP,
@@ -81,6 +81,7 @@ typedef enum {
     STR_SELECT_MIC_GUI,
     STR_OUTPUT_UNAVAILABLE_TAG,
     STR_ERR_OUTPUT_UNAVAILABLE,
+    STR_ERR_OPEN_BROWSER,
 
     STR_COUNT
 } StrId;

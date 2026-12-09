@@ -36,14 +36,15 @@ void app_draw(struct nk_context *ctx, App *app, int width, int height)
     if (app->pinned) {
         flags |= NK_WINDOW_TITLE | NK_WINDOW_MINIMIZABLE;
         if (app->uncollapse) {
-            nk_window_collapse(ctx, title, NK_MAXIMIZED);
+            nk_window_collapse(ctx, "main", NK_MAXIMIZED);
             app->uncollapse = 0;
         }
     }
-    if (!nk_begin(ctx, title, nk_rect(0, 0, (float)width, (float)height), flags)) {
+    if (!nk_begin_titled(ctx, "main", title, nk_rect(0, 0, (float)width, (float)height),
+                         flags)) {
         nk_end(ctx);
         /* The header's minus button collapsed the window: hide it to tray. */
-        if (app->pinned && nk_window_is_collapsed(ctx, title)) {
+        if (app->pinned && nk_window_is_collapsed(ctx, "main")) {
             glfwHideWindow(app->win);
             app->uncollapse = 1;
         }

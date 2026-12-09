@@ -49,7 +49,12 @@ int autostart_enabled(void)
     return file_exists(path);
 }
 
-/* The Exec line: path in double quotes; '"', '`', '$' and '\' escaped. */
+/*
+ * The Exec line: path in double quotes, escaped twice over. The key-file
+ * parser strips one backslash level, the quoting parser the second, so a
+ * '"' '`' or '$' takes two backslashes and a '\' takes four; '%' doubles
+ * because it is the key file's own escape char.
+ */
 static int write_desktop(FILE *f, const char *exe)
 {
     const char *p;
@@ -60,9 +65,16 @@ static int write_desktop(FILE *f, const char *exe)
     fputs("Comment=Noise-filtered virtual microphone\n", f);
     fputs("Exec=\"", f);
     for (p = exe; *p; p++) {
-        if (*p == '"' || *p == '`' || *p == '$' || *p == '\\')
-            fputc('\\', f);
-        fputc(*p, f);
+        if (*p == '%') {
+            fputs("%%", f);
+        } else if (*p == '"' || *p == '`' || *p == '$') {
+            fputs("\\\\", f);
+            fputc(*p, f);
+        } else if (*p == '\\') {
+            fputs("\\\\\\\\", f);
+        } else {
+            fputc(*p, f);
+        }
     }
     fputs("\"\n", f);
     fputs("Terminal=false\n", f);

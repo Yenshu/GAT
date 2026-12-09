@@ -158,8 +158,10 @@ I18nLang i18n_lang(void)
 
 void i18n_set_lang(I18nLang lang)
 {
+    if (lang < 0 || lang >= I18N_LANG_COUNT)
+        return;
     g_lang = (int)lang;
-    g_table = (lang >= 0 && lang < I18N_LANG_COUNT) ? kStrings[lang] : NULL;
+    g_table = kStrings[lang];
 }
 
 const char *i18n_lang_name(I18nLang lang)

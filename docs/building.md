@@ -27,7 +27,7 @@ Pass `-DGAT_FETCH_PORTAUDIO=ON` to always use option 3.
 
 The window needs OpenGL, and CMake fetches [GLFW](https://www.glfw.org/) 3.4 and [Nuklear](https://github.com/Immediate-Mode-UI/Nuklear) (pinned commit, SHA-256 checked) on the first configure.
 
-### Windows (Visual Studio 2019/2022 + vcpkg)
+### Windows (Visual Studio 2022 17.5+ and vcpkg)
 
 ```bat
 vcpkg install portaudio:x64-windows

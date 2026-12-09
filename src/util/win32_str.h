@@ -7,14 +7,20 @@
 #include <windows.h>
 
 /*
- * Converts a UTF-8 string ("" for NULL) into wbuf, NUL-terminated; returns
- * the MultiByteToWideChar result (0 on failure). Every string handed to a
- * wide Win32 API is UTF-8 (i18n_str(), TrayDesc, file paths).
+ * Converts a UTF-8 string ("" for NULL) into wbuf, NUL-terminated and "" on
+ * failure; returns the MultiByteToWideChar result (0 on failure). Every
+ * string handed to a wide Win32 API is UTF-8 (i18n_str(), TrayDesc, file
+ * paths).
  */
-static int utf8_to_wide(const char *s, WCHAR *wbuf, int wlen)
+static inline int utf8_to_wide(const char *s, WCHAR *wbuf, int wlen)
 {
+    int n;
+
     wbuf[0] = L'\0';
-    return MultiByteToWideChar(CP_UTF8, 0, s ? s : "", -1, wbuf, wlen);
+    n = MultiByteToWideChar(CP_UTF8, 0, s ? s : "", -1, wbuf, wlen);
+    if (n == 0)
+        wbuf[0] = L'\0';
+    return n;
 }
 
 #endif

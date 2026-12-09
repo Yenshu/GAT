@@ -47,7 +47,7 @@ const char *const i18n_strings_es[STR_COUNT] = {
         "el audio para ti.",
     [STR_ERR_PA_INIT] = "Pa_Initialize falló: %s",
     [STR_ERR_NO_INIT] = "PortAudio no está inicializado.",
-    [STR_ERR_GAT] = "No se pudo inicializar la supresión de ruido.",
+    [STR_ERR_DENOISER] = "No se pudo inicializar la supresión de ruido.",
     [STR_ERR_OPEN_IN] = "No se pudo abrir el dispositivo de entrada %d: %s",
     [STR_ERR_OPEN_OUT] = "No se pudo abrir el dispositivo de salida %d: %s",
     [STR_ERR_START_CAP] = "No se pudo iniciar la captura: %s",
@@ -84,4 +84,5 @@ const char *const i18n_strings_es[STR_COUNT] = {
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (no disponible)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "La salida \"%s\" no está disponible. Elige Auto u otra salida.",
+    [STR_ERR_OPEN_BROWSER] = "No se pudo abrir un navegador web.",
 };

@@ -47,7 +47,7 @@ const char *const i18n_strings_pt[STR_COUNT] = {
         "reproduz o áudio para si.",
     [STR_ERR_PA_INIT] = "Falha em Pa_Initialize: %s",
     [STR_ERR_NO_INIT] = "O PortAudio não está inicializado.",
-    [STR_ERR_GAT] = "Falha ao inicializar a supressão de ruído.",
+    [STR_ERR_DENOISER] = "Falha ao inicializar a supressão de ruído.",
     [STR_ERR_OPEN_IN] = "Falha ao abrir o dispositivo de entrada %d: %s",
     [STR_ERR_OPEN_OUT] = "Falha ao abrir o dispositivo de saída %d: %s",
     [STR_ERR_START_CAP] = "Falha ao iniciar a captura: %s",
@@ -84,4 +84,5 @@ const char *const i18n_strings_pt[STR_COUNT] = {
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (indisponível)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "A saída \"%s\" está indisponível. Escolha Auto ou outra saída.",
+    [STR_ERR_OPEN_BROWSER] = "Não foi possível abrir um navegador web.",
 };

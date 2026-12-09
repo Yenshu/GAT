@@ -107,6 +107,30 @@ int main(void)
     CHECK(settings_load(&s) == 0, "load of garbage file -> error");
     check_defaults(&s);
 
+    /* A window coordinate outside the int range is rejected, keeping the defaults. */
+    f = file_open(path, 1);
+    CHECK(f != NULL, "cannot rewrite %s", path);
+    if (f) {
+        fputs("window.x=2147483648\nwindow.y=5\n", f);
+        fclose(f);
+    }
+    memset(&s, 0xAA, sizeof(s));
+    CHECK(settings_load(&s) == 0, "load of out-of-range file -> error");
+    CHECK(s.have_window_pos == 0, "out-of-range window.x accepted (have %d, x %d)",
+          s.have_window_pos, s.window_x);
+
+    /* In-range coordinates parse into have_window_pos. */
+    f = file_open(path, 1);
+    CHECK(f != NULL, "cannot rewrite %s", path);
+    if (f) {
+        fputs("window.x=7\nwindow.y=5\n", f);
+        fclose(f);
+    }
+    memset(&s, 0xAA, sizeof(s));
+    CHECK(settings_load(&s) == 0, "load of window pos file -> error");
+    CHECK(s.have_window_pos == 1 && s.window_x == 7 && s.window_y == 5,
+          "window pos -> %d,%d (have %d)", s.window_x, s.window_y, s.have_window_pos);
+
     remove(path);
     rm_dir(sub);
     file_path_join(mid, sizeof(mid), dir, "a");

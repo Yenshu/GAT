@@ -20,7 +20,7 @@
  * `cur` collects hover like click_cursor() for the pointer cursor. */
 void licenses_footer(struct nk_context *ctx, UiCursor *cur);
 
-/* Opens the licenses popup (e.g. from the menubar's Settings menu). */
+/* Opens the licenses popup (e.g. from the settings popup). */
 void licenses_open(void);
 
 /* Draws the licenses popup window when open; call after the main nk_end. */
