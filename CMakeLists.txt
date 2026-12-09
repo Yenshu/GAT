@@ -219,6 +219,10 @@ endif()
 add_library(gat-core STATIC ${FILTER_SOURCES})
 target_include_directories(gat-core PUBLIC src)
 target_link_libraries(gat-core PUBLIC ${PORTAUDIO_TARGET} rnnoise)
+if(WIN32)
+  # SHGetKnownFolderPath + CoTaskMemFree in src/util/settings_path_win32.c
+  target_link_libraries(gat-core PUBLIC shell32 ole32)
+endif()
 gat_warnings(gat-core)
 
 # Windows exe resources: mkicon renders src/assets/icon.c into app.ico for app.rc.

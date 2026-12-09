@@ -56,7 +56,6 @@ void app_device_remember(App *app, int is_input)
         str_copy(app->out_api, sizeof(app->out_api), d->host_api);
         app->out_missing = 0;
     }
-    app_save_settings(app);
 }
 
 void app_enumerate(App *app)

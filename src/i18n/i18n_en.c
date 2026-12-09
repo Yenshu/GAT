@@ -41,7 +41,7 @@ const char *const i18n_strings_en[STR_COUNT] = {
         "Or pick an output device below; a speaker only plays the audio back to you.",
     [STR_ERR_PA_INIT] = "Pa_Initialize failed: %s",
     [STR_ERR_NO_INIT] = "PortAudio is not initialized.",
-    [STR_ERR_GAT] = "Failed to initialize noise suppression.",
+    [STR_ERR_DENOISER] = "Failed to initialize noise suppression.",
     [STR_ERR_OPEN_IN] = "Failed to open input device %d: %s",
     [STR_ERR_OPEN_OUT] = "Failed to open output device %d: %s",
     [STR_ERR_START_CAP] = "Failed to start capture: %s",
@@ -78,4 +78,5 @@ const char *const i18n_strings_en[STR_COUNT] = {
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (unavailable)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "Output \"%s\" is unavailable. Pick Auto or another output.",
+    [STR_ERR_OPEN_BROWSER] = "Could not open a web browser.",
 };

@@ -13,7 +13,7 @@ void settings_popup_draw(struct nk_context *ctx, App *app, float width, float he
 
     if (!app->settings_open)
         return;
-    if (popup_begin(ctx, &p, title, SC(SETTINGS_W), SC(SETTINGS_H), width,
+    if (popup_begin(ctx, &p, "settings", title, SC(SETTINGS_W), SC(SETTINGS_H), width,
                     height, NK_WINDOW_NO_SCROLLBAR)) {
         /* Language switching only relabels the UI, so it stays enabled while streaming. */
         nk_layout_row_dynamic(ctx, SC(LABEL_ROW), 1);

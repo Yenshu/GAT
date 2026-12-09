@@ -82,6 +82,7 @@ static int register_class(void)
 
     memset(&wc, 0, sizeof(wc));
     wc.cbSize = sizeof(wc);
+    wc.hInstance = GetModuleHandleW(NULL);
     wc.lpfnWndProc = tray_wndproc;
     wc.lpszClassName = TRAY_CLASS;
     if (!RegisterClassExW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
@@ -158,7 +159,7 @@ Tray *tray_create(const TrayDesc *desc)
     if (!tray)
         return NULL;
     tray->msgwin = CreateWindowExW(0, TRAY_CLASS, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL,
-                                 NULL, NULL);
+                                 GetModuleHandleW(NULL), NULL);
     if (!tray->msgwin) {
         free(tray);
         return NULL;

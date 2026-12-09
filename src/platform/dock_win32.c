@@ -20,9 +20,10 @@ void dock_set_taskbar_hidden(GLFWwindow *win, int hidden)
         style = (style & ~WS_EX_TOOLWINDOW) | WS_EX_APPWINDOW;
     SetWindowLongW(hwnd, GWL_EXSTYLE, style);
     /* Extending the frame 1 px into the client area gives the borderless
-     * window a DWM drop shadow (invisible glass, no resizable border). */
-    if (hidden) {
-        MARGINS m = {0, 0, 0, 1};
+     * window a DWM drop shadow (invisible glass, no resizable border);
+     * reset it when the normal window comes back. */
+    {
+        MARGINS m = {0, 0, 0, hidden ? 1 : 0};
 
         DwmExtendFrameIntoClientArea(hwnd, &m);
     }

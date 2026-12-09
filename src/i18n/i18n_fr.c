@@ -48,7 +48,7 @@ const char *const i18n_strings_fr[STR_COUNT] = {
         "ne fait que vous rejouer l'audio.",
     [STR_ERR_PA_INIT] = "Échec de Pa_Initialize : %s",
     [STR_ERR_NO_INIT] = "PortAudio n'est pas initialisé.",
-    [STR_ERR_GAT] = "Échec de l'initialisation de la réduction de bruit.",
+    [STR_ERR_DENOISER] = "Échec de l'initialisation de la réduction de bruit.",
     [STR_ERR_OPEN_IN] = "Impossible d'ouvrir le périphérique d'entrée %d : %s",
     [STR_ERR_OPEN_OUT] = "Impossible d'ouvrir le périphérique de sortie %d : %s",
     [STR_ERR_START_CAP] = "Impossible de démarrer la capture : %s",
@@ -85,4 +85,5 @@ const char *const i18n_strings_fr[STR_COUNT] = {
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (indisponible)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "La sortie \"%s\" est indisponible. Choisissez Auto ou une autre sortie.",
+    [STR_ERR_OPEN_BROWSER] = "Impossible d'ouvrir un navigateur web.",
 };

@@ -5,6 +5,7 @@
 
 #include <GLFW/glfw3.h>
 
+#include "i18n/i18n.h"
 #include "util/str.h"
 
 void os_attach_parent_console(void)
@@ -28,7 +29,7 @@ void os_open_url(const char *url)
         str_append(cmd, sizeof(cmd), &pos, "\" >/dev/null 2>&1 &") != 0)
         return;
     if (system(cmd) == -1)
-        fputs("could not start a browser\n", stderr);
+        fprintf(stderr, "%s\n", i18n_str(STR_ERR_OPEN_BROWSER));
 }
 
 void os_glfw_init_hints(void)

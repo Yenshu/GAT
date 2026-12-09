@@ -110,7 +110,7 @@ int engine_start(Engine *e, PaDeviceIndex in_dev, PaDeviceIndex out_dev,
     }
     e->denoiser = denoiser_create();
     if (!e->denoiser) {
-        engine_set_err(err, err_size, "%s", i18n_str(STR_ERR_GAT));
+        engine_set_err(err, err_size, "%s", i18n_str(STR_ERR_DENOISER));
         goto fail;
     }
     denoiser_set_enabled(e->denoiser, e->enabled);

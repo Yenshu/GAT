@@ -1,10 +1,10 @@
 #include "settings_internal.h"
 
-#include "file.h"
-#include "str.h"
-
 #include <stdlib.h>
 #include <string.h>
+
+#include "file.h"
+#include "str.h"
 
 int settings_dir(char *buf, size_t size)
 {

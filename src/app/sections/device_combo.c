@@ -32,12 +32,14 @@ void app_device_combo(struct nk_context *ctx, App *app, int is_input)
     if (!nk_combo_begin_label(ctx, label, nk_vec2(nk_widget_width(ctx), SC(240))))
         return;
     nk_layout_row_dynamic(ctx, SC(COMBO_ROW), 1);
-    if (!is_input) click_cursor(ctx, &app->cursor);
+    if (!is_input)
+        click_cursor(ctx, &app->cursor);
     if (!is_input && nk_combo_item_label(ctx, i18n_str(STR_AUTO_OUTPUT), NK_TEXT_LEFT)) {
         *sel = -1;
         app->out_missing = 0;
         app->out_name[0] = '\0';
         app->out_api[0] = '\0';
+        app_save_settings(app);
     }
     for (i = 0; i < app->ndev; i++) {
         const EngineDevice *d = &app->devs[i];
@@ -52,6 +54,7 @@ void app_device_combo(struct nk_context *ctx, App *app, int is_input)
         if (nk_combo_item_label(ctx, label, NK_TEXT_LEFT)) {
             *sel = i;
             app_device_remember(app, is_input);
+            app_save_settings(app);
         }
         if (!ok)
             nk_widget_disable_end(ctx);

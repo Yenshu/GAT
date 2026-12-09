@@ -1,10 +1,10 @@
 #include "settings_internal.h"
 
-#include "file.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "file.h"
 
 #if !defined(__APPLE__)
 /*

@@ -169,8 +169,13 @@ Tray *tray_create(const TrayDesc *desc)
     return tray;
 
 fail:
-    if (tray->dpy)
-        XCloseDisplay(tray->dpy);
+    if (tray->dpy) {
+        Display *dpy = tray->dpy;
+
+        XCloseDisplay(dpy);
+        if (dpy == g_tray_dpy)
+            g_tray_dpy = NULL;
+    }
     free(tray);
     return NULL;
 }
@@ -220,15 +225,20 @@ int tray_dead(Tray *tray)
 
 void tray_destroy(Tray *tray)
 {
+    Display *dpy;
+
     if (!tray)
         return;
-    if (tray->dpy) {
+    dpy = tray->dpy;
+    if (dpy) {
         if (tray->win != None)
-            XDestroyWindow(tray->dpy, tray->win);
+            XDestroyWindow(dpy, tray->win);
         if (tray->img)
             XDestroyImage(tray->img);
-        XSync(tray->dpy, False);
-        XCloseDisplay(tray->dpy);
+        XSync(dpy, False);
+        XCloseDisplay(dpy);
+        if (dpy == g_tray_dpy)
+            g_tray_dpy = NULL;
     }
     free(tray);
 }

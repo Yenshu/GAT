@@ -15,7 +15,7 @@
 #define GAT_VERSION "dev"
 #endif
 
-#define LICENSES_W 470.0f
+#define LICENSES_W 312.0f
 #define LICENSES_H 380.0f
 
 /* Popup state; kept here so the sections stay expanded across close/open. */
@@ -28,8 +28,8 @@ static struct {
 static int link_label(struct nk_context *ctx, const char *label, nk_flags align,
                       UiCursor *cur)
 {
-    static const struct nk_color link = {110, 165, 220, 255};
-    static const struct nk_color hover = {150, 200, 245, 255};
+    static const struct nk_color link = SUEDE_LINK;
+    static const struct nk_color hover = SUEDE_LINK_HOVER;
     int clicked;
 
     nk_style_push_style_item(ctx, &ctx->style.button.normal, nk_style_item_hide());
@@ -89,8 +89,8 @@ static void check_icon(struct nk_command_buffer *canvas, struct nk_rect r,
  */
 static void version_link(struct nk_context *ctx, struct nk_color dim, UiCursor *cur)
 {
-    static const struct nk_color hot = {200, 208, 224, 255};
-    static const struct nk_color ok = {130, 200, 140, 255};
+    static const struct nk_color hot = CHROME_TEXT_HOT;
+    static const struct nk_color ok = SUEDE_OK;
     static int copied;
     struct nk_rect cell = nk_widget_bounds(ctx);
     struct nk_rect icon;
@@ -124,7 +124,7 @@ void licenses_footer(struct nk_context *ctx, UiCursor *cur)
 {
     static const struct nk_color bar = CHROME_BAR;
     static const struct nk_color sep = CHROME_SEP;
-    static const struct nk_color dim = {148, 158, 178, 255};
+    static const struct nk_color dim = CHROME_TEXT_DIM;
     const char *label = i18n_str(STR_LICENSES);
     struct nk_command_buffer *canvas = nk_window_get_canvas(ctx);
     struct nk_rect win = nk_window_get_bounds(ctx);
@@ -172,7 +172,7 @@ void licenses_draw(struct nk_context *ctx, float width, float height, UiCursor *
 
     if (!g_popup.open)
         return;
-    if (popup_begin(ctx, &p, title, SC(LICENSES_W), SC(LICENSES_H), width,
+    if (popup_begin(ctx, &p, "licenses", title, SC(LICENSES_W), SC(LICENSES_H), width,
                     height, 0)) {
         licenses_load();
         for (i = 0; i < LICENSE_COUNT; i++) {

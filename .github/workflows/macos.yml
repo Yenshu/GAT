@@ -49,7 +49,7 @@ jobs:
           cmake -S . -B build -DGAT_WERROR=ON \
             -DRNNOISE_MODEL_ARCHIVE='${{ steps.model.outputs.archive }}'
           cmake --build build --parallel
-      - name: PCM tests
+      - name: Tests
         run: ctest --test-dir build --output-on-failure
       - name: Smoke test
         run: |

@@ -63,7 +63,7 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
-      - name: PCM tests
+      - name: Tests
         run: ctest --test-dir build -C Release --output-on-failure
 
       - name: Smoke test

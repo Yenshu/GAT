@@ -1,6 +1,5 @@
 #include "playback.h"
 
-#include <assert.h>
 #include <string.h>
 
 void playback_fill(Playback *p, int16_t *out, size_t frames)
@@ -26,7 +25,6 @@ void playback_fill(Playback *p, int16_t *out, size_t frames)
      * DENOISER_FRAME_SIZE samples per callback. A host that calls back with
      * any other size leaves the samples as read (raw), rather than overrunning
      * the denoiser's frame. */
-    assert(frames == DENOISER_FRAME_SIZE);
     if (frames == DENOISER_FRAME_SIZE)
         denoiser_process(p->denoiser, out, out);
 }

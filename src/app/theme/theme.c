@@ -6,63 +6,50 @@
 /*
  * "Blue suede" theme: dusty navy leather as the window base, suede-blue
  * controls, a tan leather accent for the primary action and cream stitching
- * text. Positional to match enum nk_colors; MSVC doesn't do designated
- * array initializers.
+ * text.
  */
-static const struct nk_color THEME[NK_COLOR_COUNT] = {
-    SUEDE_CREAM,          /* TEXT - cream stitching */
-    SUEDE_NAVY,           /* WINDOW - deep suede navy */
-    SUEDE_PANEL,          /* HEADER */
-    {103, 125, 161, 255}, /* BORDER - dusty seam */
-    SUEDE_BUTTON,         /* BUTTON - blue suede */
-    SUEDE_BUTTON_HOVER,   /* BUTTON_HOVER */
-    {63, 84, 124, 255},   /* BUTTON_ACTIVE */
-    SUEDE_PANEL,          /* TOGGLE */
-    SUEDE_HOVER,          /* TOGGLE_HOVER */
-    SUEDE_TAN,            /* TOGGLE_CURSOR - tan leather */
-    SUEDE_HOVER,          /* SELECT */
-    SUEDE_BUTTON,         /* SELECT_ACTIVE */
-    SUEDE_INSET,          /* SLIDER */
-    SUEDE_TAN,            /* SLIDER_CURSOR */
-    SUEDE_TAN_HOVER,      /* SLIDER_CURSOR_HOVER */
-    SUEDE_TAN_ACTIVE,     /* SLIDER_CURSOR_ACTIVE */
-    SUEDE_INSET,          /* PROPERTY */
-    SUEDE_INSET,          /* EDIT */
-    SUEDE_CREAM,          /* EDIT_CURSOR */
-    {39, 53, 80, 255},    /* COMBO */
-    SUEDE_INSET,          /* CHART */
-    SUEDE_BUTTON,         /* CHART_COLOR */
-    SUEDE_TAN,            /* CHART_COLOR_HIGHLIGHT */
-    SUEDE_PANEL,          /* SCROLLBAR */
-    SUEDE_BUTTON,         /* SCROLLBAR_CURSOR */
-    SUEDE_BUTTON_HOVER,   /* SCROLLBAR_CURSOR_HOVER */
-    SUEDE_TAN,            /* SCROLLBAR_CURSOR_ACTIVE */
-    SUEDE_PANEL,          /* TAB_HEADER */
-    SUEDE_INSET,          /* KNOB */
-    SUEDE_TAN,            /* KNOB_CURSOR */
-    SUEDE_TAN_HOVER,      /* KNOB_CURSOR_HOVER */
-    SUEDE_TAN_ACTIVE,     /* KNOB_CURSOR_ACTIVE */
+static const struct nk_color kTheme[NK_COLOR_COUNT] = {
+    [NK_COLOR_TEXT] = SUEDE_CREAM,                     /* cream stitching */
+    [NK_COLOR_WINDOW] = SUEDE_NAVY,                    /* deep suede navy */
+    [NK_COLOR_HEADER] = SUEDE_PANEL,
+    [NK_COLOR_BORDER] = {103, 125, 161, 255},          /* dusty seam */
+    [NK_COLOR_BUTTON] = SUEDE_BUTTON,                  /* blue suede */
+    [NK_COLOR_BUTTON_HOVER] = SUEDE_BUTTON_HOVER,
+    [NK_COLOR_BUTTON_ACTIVE] = {63, 84, 124, 255},
+    [NK_COLOR_TOGGLE] = SUEDE_PANEL,
+    [NK_COLOR_TOGGLE_HOVER] = SUEDE_HOVER,
+    [NK_COLOR_TOGGLE_CURSOR] = SUEDE_TAN,              /* tan leather */
+    [NK_COLOR_SELECT] = SUEDE_HOVER,
+    [NK_COLOR_SELECT_ACTIVE] = SUEDE_BUTTON,
+    [NK_COLOR_SLIDER] = SUEDE_INSET,
+    [NK_COLOR_SLIDER_CURSOR] = SUEDE_TAN,
+    [NK_COLOR_SLIDER_CURSOR_HOVER] = SUEDE_TAN_HOVER,
+    [NK_COLOR_SLIDER_CURSOR_ACTIVE] = SUEDE_TAN_ACTIVE,
+    [NK_COLOR_PROPERTY] = SUEDE_INSET,
+    [NK_COLOR_EDIT] = SUEDE_INSET,
+    [NK_COLOR_EDIT_CURSOR] = SUEDE_CREAM,
+    [NK_COLOR_COMBO] = {39, 53, 80, 255},
+    [NK_COLOR_CHART] = SUEDE_INSET,
+    [NK_COLOR_CHART_COLOR] = SUEDE_BUTTON,
+    [NK_COLOR_CHART_COLOR_HIGHLIGHT] = SUEDE_TAN,
+    [NK_COLOR_SCROLLBAR] = SUEDE_PANEL,
+    [NK_COLOR_SCROLLBAR_CURSOR] = SUEDE_BUTTON,
+    [NK_COLOR_SCROLLBAR_CURSOR_HOVER] = SUEDE_BUTTON_HOVER,
+    [NK_COLOR_SCROLLBAR_CURSOR_ACTIVE] = SUEDE_TAN,
+    [NK_COLOR_TAB_HEADER] = SUEDE_PANEL,
+    [NK_COLOR_KNOB] = SUEDE_INSET,
+    [NK_COLOR_KNOB_CURSOR] = SUEDE_TAN,
+    [NK_COLOR_KNOB_CURSOR_HOVER] = SUEDE_TAN_HOVER,
+    [NK_COLOR_KNOB_CURSOR_ACTIVE] = SUEDE_TAN_ACTIVE,
 };
 
 void theme_suede(struct nk_context *ctx)
 {
-    static const struct nk_color bar = CHROME_BAR;
-    static const struct nk_color bar_hover = SUEDE_HOVER;
-    static const struct nk_color bar_active = SUEDE_NAVY;
-
-    nk_style_from_table(ctx, THEME);
-    /* Win95-style menubar item: flat text on the header strip, a lighter
-     * slab on hover and the window tone while its menu is open. */
-    ctx->style.menu_button.normal = nk_style_item_color(bar);
-    ctx->style.menu_button.hover = nk_style_item_color(bar_hover);
-    ctx->style.menu_button.active = nk_style_item_color(bar_active);
-    ctx->style.menu_button.text_background = bar;
-    ctx->style.menu_button.border = 0.0f;
-    ctx->style.menu_button.rounding = 0.0f;
-    ctx->style.button.rounding = 6.0f;
-    ctx->style.combo.rounding = 4.0f;
-    ctx->style.progress.rounding = 4.0f;
-    ctx->style.progress.cursor_rounding = 4.0f;
+    nk_style_from_table(ctx, kTheme);
+    ctx->style.button.rounding = SC(6.0f);
+    ctx->style.combo.rounding = SC(4.0f);
+    ctx->style.progress.rounding = SC(4.0f);
+    ctx->style.progress.cursor_rounding = SC(4.0f);
     ctx->style.window.padding = nk_vec2(SC(10.0f), SC(8.0f));
     ctx->style.window.spacing = nk_vec2(SC(4.0f), SC(4.0f));
     ctx->style.window.scrollbar_size = nk_vec2(SC(10.0f), SC(10.0f));

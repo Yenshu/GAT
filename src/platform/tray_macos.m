@@ -13,7 +13,7 @@
  * tray_poll() is a no-op. The delegate is kept alive with CFBridgingRetain
  * (an object pointer can't live in a C struct under ARC).
  */
-@interface RNTrayDelegate : NSObject {
+@interface GatTrayDelegate : NSObject {
     NSStatusItem *_item;
     NSMenu *_menu;
     TrayActivateFn _cb;
@@ -30,7 +30,7 @@ struct Tray {
     void *delegate;
 };
 
-@implementation RNTrayDelegate
+@implementation GatTrayDelegate
 
 - (instancetype)initWithDesc:(const TrayDesc *)desc
 {
@@ -126,11 +126,11 @@ int tray_available(void)
 Tray *tray_create(const TrayDesc *desc)
 {
     Tray *tray = calloc(1, sizeof(*tray));
-    RNTrayDelegate *d;
+    GatTrayDelegate *d;
 
     if (!tray)
         return NULL;
-    d = [[RNTrayDelegate alloc] initWithDesc:desc];
+    d = [[GatTrayDelegate alloc] initWithDesc:desc];
     if (!d) {
         free(tray);
         return NULL;
@@ -155,7 +155,7 @@ void tray_destroy(Tray *tray)
     if (!tray)
         return;
     if (tray->delegate) {
-        [(__bridge RNTrayDelegate *)tray->delegate teardown];
+        [(__bridge GatTrayDelegate *)tray->delegate teardown];
         CFRelease(tray->delegate);
     }
     free(tray);
