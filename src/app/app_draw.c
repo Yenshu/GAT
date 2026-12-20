@@ -1,11 +1,7 @@
 #include "app_internal.h"
 
-#include "app/theme/colors.h"
 #include "app/licenses/licenses.h"
 #include "ui.h"
-#include "app/widgets/widgets.h"
-
-static const struct nk_color amber = SUEDE_AMBER;
 
 static void draw_feedback_row(struct nk_context *ctx, App *app)
 {
@@ -16,12 +12,6 @@ static void draw_feedback_row(struct nk_context *ctx, App *app)
                             ctx->style.window.spacing.x);
     feedback_draw(ctx, app);
     nk_layout_row_end(ctx);
-}
-
-static void draw_status(struct nk_context *ctx, App *app)
-{
-    text_block(ctx, app->status, ctx->style.text.color);
-    text_block(ctx, app->notice, amber);
 }
 
 void app_draw(struct nk_context *ctx, App *app, int width, int height)
@@ -71,7 +61,7 @@ void app_draw(struct nk_context *ctx, App *app, int width, int height)
     draw_feedback_row(ctx, app);
     device_rows_draw(ctx, app);
     filter_row_draw(ctx, app);
-    draw_status(ctx, app);
+    status_panel_draw(ctx, app);
     nk_group_end(ctx);
 
     start_button_draw(ctx, app);

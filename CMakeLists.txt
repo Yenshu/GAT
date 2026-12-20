@@ -319,6 +319,7 @@ add_executable(GimmickAudioTool
   src/app/panels/hero.c src/app/panels/feedback.c
   src/app/sections/header.c src/app/sections/device_rows.c src/app/sections/device_combo.c
   src/app/sections/filter_row.c src/app/sections/start_button.c
+  src/app/sections/status_panel.c
   src/app/licenses/licenses.c src/app/licenses/licenses_files.c src/assets/icon.c src/platform/dock.c
   ${INSTANCE_SOURCES}
   ${GUI_FONT_C})
