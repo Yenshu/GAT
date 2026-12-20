@@ -6,12 +6,13 @@
  * loading); the public functions are in licenses.h.
  */
 
-#define LICENSE_COUNT 5
+#define LICENSE_COUNT 6
 
 typedef struct {
     const char *title; /* project name, stays English */
-    const char *file;  /* LICENSE-<name>.txt */
+    const char *file;  /* LICENSE-<name>.txt next to the executable */
     const char *url;   /* fallback license page */
+    int reflow;        /* join hard-wrapped lines inside paragraphs */
     char *text;        /* file contents; NULL while the file can't be found */
 } License;
 
