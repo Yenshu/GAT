@@ -61,8 +61,6 @@ typedef enum {
     STR_PICK_MIC,
     STR_STOPPED,
     STR_VAD,
-    STR_STATS_GUI,
-    STR_DEV_COUNT,
     STR_NO_DEVICES,
     STR_STREAMING_GUI,
     STR_NO_48K_TAG,

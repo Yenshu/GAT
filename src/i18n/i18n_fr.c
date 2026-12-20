@@ -33,19 +33,18 @@ const char *const i18n_strings_fr[STR_COUNT] = {
 #if defined(_WIN32)
     [STR_CABLE_OS] =
         "Installez VB-Audio Virtual Cable (https://vb-audio.com/Cable/),\n"
-        "redémarrez et réessayez.",
+        "redémarrez le PC et rouvrez l'application.",
 #elif defined(__APPLE__)
     [STR_CABLE_OS] =
         "Installez BlackHole (brew install --cask blackhole-2ch), redémarrez\n"
-        "et réessayez.",
+        "le Mac et rouvrez l'application.",
 #else
     [STR_CABLE_OS] =
-        "Démarrez PulseAudio ou PipeWire (avec pipewire-pulse et pactl) et\n"
-        "réessayez.",
+        "Démarrez PulseAudio ou PipeWire (avec pipewire-pulse et pactl),\n"
+        "puis cliquez à nouveau sur « Démarrer le microphone ».",
 #endif
     [STR_CABLE_ALT] =
-        "Ou choisissez un périphérique de sortie ci-dessous ; un haut-parleur\n"
-        "ne fait que vous rejouer l'audio.",
+        "Ou choisissez un périphérique de sortie ci-dessous pour vous écouter.",
     [STR_ERR_PA_INIT] = "Échec de Pa_Initialize : %s",
     [STR_ERR_NO_INIT] = "PortAudio n'est pas initialisé.",
     [STR_ERR_DENOISER] = "Échec de l'initialisation de la réduction de bruit.",
@@ -59,15 +58,13 @@ const char *const i18n_strings_fr[STR_COUNT] = {
     [STR_MIC_LABEL] = "Microphone",
     [STR_OUTPUT_LABEL] = "Sortie",
     [STR_LANGUAGE] = "Langue",
-    [STR_START] = "Démarrer",
-    [STR_STOP] = "Arrêter",
-    [STR_PICK_MIC] = "Choisissez d'abord un microphone.",
+    [STR_START] = "Démarrer le microphone",
+    [STR_STOP] = "Arrêter le microphone",
+    [STR_PICK_MIC] = "Choisissez un microphone pour démarrer.",
     [STR_STOPPED] = "Arrêté.",
-    [STR_VAD] = "VAD %.2f",
-    [STR_STATS_GUI] = "tamponné %lu\nsous-alim. %lu\nperdu %lu\ndébord. %lu",
-    [STR_DEV_COUNT] = "Périphériques audio trouvés : %d",
+    [STR_VAD] = "Activité vocale %.2f",
     [STR_NO_DEVICES] = "Aucun périphérique audio trouvé.",
-    [STR_STREAMING_GUI] = "Transmission de \"%s\" -> \"%s\".",
+    [STR_STREAMING_GUI] = "Transmission de \"%s\" vers \"%s\".",
     [STR_NO_48K_TAG] = " - pas de 48 kHz",
     [STR_WINDOW_TITLE] = "Gimmick Audio Tool",
     [STR_NO_DISPLAY] = "Gimmick Audio Tool ne peut pas ouvrir de fenêtre (pas d'affichage).",
@@ -79,8 +76,8 @@ const char *const i18n_strings_fr[STR_COUNT] = {
     [STR_SETTINGS] = "Paramètres",
     [STR_START_ON_BOOT] = "Lancer au démarrage",
     [STR_ALREADY_RUNNING] = "Gimmick Audio Tool est déjà en cours d'exécution.",
-    [STR_NOISE_FILTER] = "Filtre antibruit",
-    [STR_AUTO_START_FILTER] = "Démarrer le filtre à l'ouverture",
+    [STR_NOISE_FILTER] = "Suppression du bruit",
+    [STR_AUTO_START_FILTER] = "Démarrer le microphone à l'ouverture",
     [STR_SELECT_MIC_GUI] = "Sélectionnez « %s » comme microphone dans les autres applications.",
     [STR_OUTPUT_UNAVAILABLE_TAG] = "%s (indisponible)",
     [STR_ERR_OUTPUT_UNAVAILABLE] =
