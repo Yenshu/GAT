@@ -2,15 +2,8 @@
 
 #include "app/ui.h"
 
-/*
- * Icons as canvas vector shapes, proportional to the box side: there is no
- * muted-microphone glyph in Unicode (and the embedded font is a Latin
- * subset), so the mic is drawn like the hero waveform instead of baked as a
- * font glyph. Strokes scale with the box, so the icons stay crisp at any
- * content scale.
- */
-
-/* Classic mic: pill capsule, open cradle arc under it, stem and base line. */
+/* No muted-microphone glyph exists in Unicode and the embedded font is a
+ * Latin subset anyway, so icons are canvas vector shapes. */
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
                  struct nk_color color, int muted)
 {

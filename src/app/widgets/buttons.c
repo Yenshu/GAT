@@ -69,12 +69,11 @@ int ui_button(struct nk_context *ctx, const char *label, int enabled, UiCursor *
     return clicked;
 }
 
-/* Action button with the mic state icon: icon and label centered as a group.
- * The label is drawn by hand, so the button itself gets an empty title. */
+/* Label is hand-drawn to center it with the icon, hence the empty title. */
 int ui_action_button_mic(struct nk_context *ctx, const char *label, int danger,
                          UiCursor *cur, int muted)
 {
-    static const struct nk_color ink = {37, 50, 76, 255};  /* accent text */
+    static const struct nk_color ink = {37, 50, 76, 255};
     struct nk_rect cell, icon_box, text;
     struct nk_command_buffer *canvas;
     const struct nk_user_font *font = ctx->style.font;
