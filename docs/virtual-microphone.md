@@ -1,6 +1,6 @@
 # Setting up the virtual microphone
 
-The tool plays the denoised audio into an output device (the "speaker" end of a virtual cable). Other apps then record from the matching input device (the "microphone" end). With the output set to *Auto (virtual microphone)*, the tool finds or creates this pair itself when you press **Start**:
+The tool plays the denoised audio into an output device (the "speaker" end of a virtual cable). Other apps then record from the matching input device (the "microphone" end). With the output set to *Auto (virtual microphone)*, the tool finds or creates this pair itself when you press **Start microphone**:
 
 | OS | What the tool does | Microphone to select in other apps |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The tool plays the denoised audio into an output device (the "speaker" end of a 
 ## Windows: VB-Cable
 
 1. Download and install [VB-Audio Virtual Cable](https://vb-audio.com/Cable/), then reboot.
-2. Run `GimmickAudioTool`, pick your mic and press **Start** with the output on *Auto (virtual microphone)*. It finds **CABLE Input (VB-Audio Virtual Cable)** and plays into it.
+2. Run `GimmickAudioTool`, pick your mic and press **Start microphone** with the output on *Auto (virtual microphone)*. It finds **CABLE Input (VB-Audio Virtual Cable)** and plays into it.
 3. In Discord, Zoom or another app, select **CABLE Output (VB-Audio Virtual Cable)** as the microphone.
 
 To choose the cable entry yourself (one appears per host API; MME or WASAPI usually work best, WDM-KS carries no audio), pick it in the output combo instead of *Auto*.
@@ -21,14 +21,14 @@ If a device is greyed out (" - no 48 kHz"), open Sound settings > device Propert
 ## macOS: BlackHole
 
 1. Install [BlackHole](https://existential.audio/blackhole/) (2ch is enough) with `brew install --cask blackhole-2ch`, then restart your Mac so Core Audio loads the driver.
-2. Run `GimmickAudioTool` and press **Start** with the output on *Auto*. It finds **BlackHole 2ch** and plays into it.
+2. Run `GimmickAudioTool` and press **Start microphone** with the output on *Auto*. It finds **BlackHole 2ch** and plays into it.
 3. In the other app, select **BlackHole 2ch** as the microphone.
 
 If needed, set BlackHole to 48,000 Hz in *Audio MIDI Setup*.
 
 ## Linux: PulseAudio / PipeWire (pipewire-pulse)
 
-Run `GimmickAudioTool` and press **Start** with the output on *Auto*. When PulseAudio or PipeWire's `pipewire-pulse` is running and `pactl` is installed (`pulseaudio-utils` on Debian/Ubuntu), the tool:
+Run `GimmickAudioTool` and press **Start microphone** with the output on *Auto*. When PulseAudio or PipeWire's `pipewire-pulse` is running and `pactl` is installed (`pulseaudio-utils` on Debian/Ubuntu), the tool:
 
 1. Loads a null sink `gat_sink` and a source `gat_mic` remapped from its monitor, named **Gimmick Audio Tool Microphone**. Its modules carry the owning process ID. If untagged devices with these names already exist (for example, from your own config), it uses them and leaves them in place; tagged leftovers from an earlier run are replaced.
 2. Plays into the sink through ALSA's `pulse` device (`PULSE_SINK=gat_sink`). This device comes from the ALSA PulseAudio plugin (`libasound2-plugins`, or `alsa-plugins-pulseaudio` on Fedora/Arch).
