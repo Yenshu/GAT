@@ -80,4 +80,7 @@ const char *const i18n_strings_en[STR_COUNT] = {
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "Output \"%s\" is unavailable. Pick Auto or another output.",
     [STR_ERR_OPEN_BROWSER] = "Could not open a web browser.",
+    [STR_TIP_COPY_VERSION] = "Copy version",
+    [STR_TIP_NOISE_FILTER] =
+        "This switch selects filtered audio\nor raw microphone passthrough.",
 };

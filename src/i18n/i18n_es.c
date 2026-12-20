@@ -82,4 +82,7 @@ const char *const i18n_strings_es[STR_COUNT] = {
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "La salida \"%s\" no está disponible. Elige Auto u otra salida.",
     [STR_ERR_OPEN_BROWSER] = "No se pudo abrir un navegador web.",
+    [STR_TIP_COPY_VERSION] = "Copiar la versión",
+    [STR_TIP_NOISE_FILTER] =
+        "Este interruptor elige el audio filtrado\no la señal original del micrófono.",
 };

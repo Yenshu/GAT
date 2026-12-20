@@ -315,6 +315,7 @@ add_executable(GimmickAudioTool
   src/app/theme/theme.c
   src/app/widgets/buttons.c src/app/widgets/filter_switch.c
   src/app/widgets/text.c src/app/widgets/cursor.c src/app/widgets/icons.c
+  src/app/widgets/tooltip.c
   src/app/popups/popup.c src/app/popups/settings_popup.c
   src/app/panels/hero.c src/app/panels/feedback.c
   src/app/sections/header.c src/app/sections/device_rows.c src/app/sections/device_combo.c
