@@ -14,6 +14,7 @@ runs:
         pkg='${{ inputs.pkg }}'
         cmake --install build --config Release --prefix "stage/$pkg"
         cp README.md LICENSE "stage/$pkg/"
+        cp LICENSE "stage/$pkg/LICENSE-gimmick-audio-tool.txt"
         cp third_party/licenses/LICENSE-*.txt "stage/$pkg/"
         exe="stage/$pkg/GimmickAudioTool"
         [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"

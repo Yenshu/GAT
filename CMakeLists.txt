@@ -354,6 +354,10 @@ if(UNIX AND NOT APPLE)
 endif()
 
 # The Licenses popup reads LICENSE-<name>.txt next to the exe.
+add_custom_command(TARGET GimmickAudioTool POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+          ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE
+          $<TARGET_FILE_DIR:GimmickAudioTool>/LICENSE-gimmick-audio-tool.txt)
 file(GLOB GUI_LICENSE_FILES CONFIGURE_DEPENDS
   ${CMAKE_CURRENT_SOURCE_DIR}/third_party/licenses/LICENSE-*.txt)
 foreach(GUI_LICENSE_FILE ${GUI_LICENSE_FILES})

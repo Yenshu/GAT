@@ -7,10 +7,10 @@
 
 /*
  * Licenses footer and popup. The footer row shows a clickable "Licenses"
- * link that opens a floating window listing the bundled third-party
- * licenses. Texts are read from the LICENSE-<name>.txt files packaged in
- * the release archives; a missing file is replaced by a link to the
- * project's known license page.
+ * link that opens a floating window listing this project's license and the
+ * bundled third-party licenses. Texts are read from the LICENSE-<name>.txt
+ * files packaged in the release archives; a missing file is replaced by a
+ * link to the project's known license page.
  */
 
 /* Row height the footer occupies; draw() reserves this much at the bottom. */
