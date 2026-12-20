@@ -19,7 +19,7 @@ static void on_start_stop(App *app)
 void start_button_draw(struct nk_context *ctx, App *app)
 {
     nk_layout_row_dynamic(ctx, SC(ROW + 4), 1);
-    if (ui_action_button(ctx, app->running ? i18n_str(STR_STOP) : i18n_str(STR_START),
-                         app->running, &app->cursor))
+    if (ui_action_button_mic(ctx, app->running ? i18n_str(STR_STOP) : i18n_str(STR_START),
+                             app->running, &app->cursor, !app->running))
         on_start_stop(app);
 }

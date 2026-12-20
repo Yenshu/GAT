@@ -69,16 +69,38 @@ int ui_button(struct nk_context *ctx, const char *label, int enabled, UiCursor *
     return clicked;
 }
 
-int ui_action_button(struct nk_context *ctx, const char *label, int danger, UiCursor *cur)
+/* Action button with the mic state icon: icon and label centered as a group.
+ * The label is drawn by hand, so the button itself gets an empty title. */
+int ui_action_button_mic(struct nk_context *ctx, const char *label, int danger,
+                         UiCursor *cur, int muted)
 {
-    int clicked;
+    static const struct nk_color ink = {37, 50, 76, 255};  /* accent text */
+    struct nk_rect cell, icon_box, text;
+    struct nk_command_buffer *canvas;
+    const struct nk_user_font *font = ctx->style.font;
+    struct nk_color color = danger ? cream : ink;
+    float side = SC(17.0f), gap = SC(6.0f);
+    float tw, group_w, gx;
+    int len, clicked;
 
+    cell = nk_widget_bounds(ctx);
     if (danger)
         danger_push(ctx);
     else
         accent_push(ctx);
     click_cursor(ctx, cur);
-    clicked = nk_button_label(ctx, label);
+    clicked = nk_button_label(ctx, "");
     accent_pop(ctx);
+
+    len = (int)strlen(label);
+    tw = font->width(font->userdata, font->height, label, len);
+    group_w = side + gap + tw;
+    gx = cell.x + (cell.w - group_w) * 0.5f;
+    icon_box = nk_rect(ui_round(gx), ui_round(cell.y + (cell.h - side) * 0.5f), side, side);
+    text = nk_rect(ui_round(gx + side + gap), ui_round(cell.y + (cell.h - font->height) * 0.5f),
+                   tw, font->height);
+    canvas = nk_window_get_canvas(ctx);
+    ui_draw_mic(canvas, icon_box, color, muted);
+    nk_draw_text(canvas, text, label, len, font, nk_rgba(0, 0, 0, 0), color);
     return clicked;
 }
