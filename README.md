@@ -1,7 +1,9 @@
 # Gimmick Audio Tool
 
-[![Linux CI](https://github.com/Yenshu/GAT/actions/workflows/linux.yml/badge.svg)](https://github.com/Yenshu/GAT/actions/workflows/linux.yml)
-[![Latest release](https://img.shields.io/github/v/release/Yenshu/GAT)](https://github.com/Yenshu/GAT/releases)
+[![Latest release](https://img.shields.io/github/v/release/Yenshu/GAT)](https://github.com/Yenshu/GAT/releases/latest)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-blue)](https://github.com/Yenshu/GAT/releases/latest)
+[![macOS universal](https://img.shields.io/badge/macOS-universal-blue)](https://github.com/Yenshu/GAT/releases/latest)
+[![Linux x86_64](https://img.shields.io/badge/Linux-x86__64-blue)](https://github.com/Yenshu/GAT/releases/latest)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-green.svg)](LICENSE)
 
 Real-time microphone noise suppression powered by [RNNoise](https://github.com/xiph/rnnoise). The cleaned audio is played into a virtual microphone that Discord, Zoom, OBS and other apps can select as their input.
