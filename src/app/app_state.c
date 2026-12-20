@@ -62,7 +62,7 @@ void app_refresh(App *app)
     app_release_vmic(app);
     app_enumerate(app);
     if (app->ndev > 0)
-        snprintf(app->status, sizeof(app->status), i18n_str(STR_DEV_COUNT), app->ndev);
+        app->status[0] = '\0';
     else if (!app->status[0])
         str_copy(app->status, sizeof(app->status), i18n_str(STR_NO_DEVICES));
 }

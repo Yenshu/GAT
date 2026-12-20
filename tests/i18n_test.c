@@ -135,7 +135,7 @@ int main(void)
         }
     }
     i18n_set_lang(I18N_EN);
-    CHECK(strcmp(i18n_str(STR_START), "Start") == 0,
+    CHECK(strcmp(i18n_str(STR_START), "Start microphone") == 0,
           "i18n_str(STR_START) -> \"%s\"", i18n_str(STR_START));
     i18n_set_lang(I18N_DE);
     CHECK(strcmp(i18n_str(STR_START), i18n_raw(I18N_DE, STR_START)) == 0,
