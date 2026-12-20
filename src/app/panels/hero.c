@@ -5,6 +5,8 @@
 #include "app/theme/colors.h"
 #include "app/ui.h"
 
+#define VOICE_ON 0.5f
+
 /* icon.c's bar ratios scaled by `amp`; `flat` 1 = identical pills, 0 = stepped icon heights. */
 static void draw_waveform(struct nk_command_buffer *canvas, struct nk_rect area,
                          float amp, float flat, struct nk_color color)
@@ -27,10 +29,15 @@ static void draw_waveform(struct nk_command_buffer *canvas, struct nk_rect area,
 void hero_draw(struct nk_context *ctx, App *app)
 {
     static const struct nk_color panel = SUEDE_PANEL;
-    static const struct nk_color cream = SUEDE_CREAM;
+    static const struct nk_color tan = SUEDE_TAN;
+    static const struct nk_color green = SUEDE_OK;
+    static const struct nk_color tan_dim = {120, 92, 53, 255};
+    static const struct nk_color green_dim = {73, 113, 79, 255};
     struct nk_command_buffer *canvas;
     struct nk_rect cell, mark;
+    struct nk_color fill;
     float target, amp, flat, mh;
+    int voice;
 
     if (nk_widget(&cell, ctx) == NK_WIDGET_INVALID)
         return;
@@ -46,5 +53,8 @@ void hero_draw(struct nk_context *ctx, App *app)
     flat = 1.0f - NK_MIN(1.0f, app->vad_draw * 1.5f);
     mh = cell.h;
     mark = nk_rect(cell.x + (cell.w - mh) * 0.5f, cell.y, mh, mh);
-    draw_waveform(canvas, mark, amp, flat, cream);
+    voice = app->vad_draw >= VOICE_ON;
+    fill = !app->running ? (voice ? green_dim : tan_dim)
+                         : (voice ? green : tan);
+    draw_waveform(canvas, mark, amp, flat, fill);
 }
