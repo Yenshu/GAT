@@ -50,6 +50,7 @@ typedef struct {
     char mic[256]; /* virtual-mic name for other apps while auto output runs, "" otherwise */
     char status[1024];
     char notice[1024]; /* warnings from the engine log */
+    struct nk_scroll status_scroll; /* status console scroll position; kept here because nested-group scroll state doesn't persist across frames */
     GLFWwindow *win;
     GLFWcursor *hand_cursor; /* pointing hand, NULL when unsupported */
     GLFWcursor *no_cursor;   /* "not allowed" circle, NULL when unsupported */
@@ -117,6 +118,8 @@ void header_draw(struct nk_context *ctx, App *app, const char *title,
 void device_rows_draw(struct nk_context *ctx, App *app);
 
 void filter_row_draw(struct nk_context *ctx, App *app);
+
+void status_panel_draw(struct nk_context *ctx, App *app);
 
 void start_button_draw(struct nk_context *ctx, App *app);
 
