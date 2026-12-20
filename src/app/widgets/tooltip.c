@@ -108,7 +108,8 @@ void ui_tooltip(struct nk_context *ctx, const char *text, struct nk_rect bounds,
     struct nk_vec2 target, offset;
     float width, height;
 
-    if (ctx->current->layout->flags & (NK_WINDOW_ROM | NK_WINDOW_NO_INPUT))
+    if (ctx->current->layout->flags &
+        ((nk_flags)NK_WINDOW_ROM | (nk_flags)NK_WINDOW_NO_INPUT))
         return;
     if (!nk_input_is_mouse_hovering_still_delay_clicked_rect(
             ctx, bounds, timer, ctx->style.window.tooltip_delay, clicked))
