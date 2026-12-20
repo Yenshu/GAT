@@ -92,6 +92,8 @@ static void version_link(struct nk_context *ctx, struct nk_color dim, UiCursor *
     static const struct nk_color hot = CHROME_TEXT_HOT;
     static const struct nk_color ok = SUEDE_OK;
     static int copied;
+    static float tooltip_timer;
+    static nk_bool tooltip_clicked;
     struct nk_rect cell = nk_widget_bounds(ctx);
     struct nk_rect icon;
     int hover = nk_input_is_mouse_hovering_rect(&ctx->input, cell);
@@ -106,8 +108,11 @@ static void version_link(struct nk_context *ctx, struct nk_color dim, UiCursor *
         ctx->clip.copy(ctx->clip.userdata, GAT_VERSION,
                        (int)strlen(GAT_VERSION));
         copied = 1;
+        tooltip_clicked = nk_true;
         hover = 1; /* the click landed inside the cell */
     }
+    ui_tooltip(ctx, i18n_str(STR_TIP_COPY_VERSION), cell, &tooltip_timer,
+               &tooltip_clicked, 1);
     if (!hover)
         return;
 

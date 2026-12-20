@@ -83,4 +83,7 @@ const char *const i18n_strings_de[STR_COUNT] = {
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "Ausgabe \"%s\" ist nicht verfügbar. Wähle Auto oder eine andere Ausgabe.",
     [STR_ERR_OPEN_BROWSER] = "Es konnte kein Webbrowser geöffnet werden.",
+    [STR_TIP_COPY_VERSION] = "Version kopieren",
+    [STR_TIP_NOISE_FILTER] =
+        "Dieser Schalter wählt gefiltertes Audio\noder das unveränderte Mikrofonsignal.",
 };

@@ -44,6 +44,9 @@ void title_button_cursor(struct nk_context *ctx, struct nk_rect bounds, UiCursor
 /* Draws text, one wrapped label per line, in rows sized to fit. */
 void text_block(struct nk_context *ctx, const char *text, struct nk_color color);
 
+/* Vertical pitch of text_block at `row_width`, including the row spacing. */
+float text_block_height(struct nk_context *ctx, const char *text, float row_width);
+
 /* Rendered width of a label in the current font. */
 float text_width(struct nk_context *ctx, const char *s);
 
@@ -52,6 +55,9 @@ float button_label_width(struct nk_context *ctx, const char *label);
 
 /* On/off pill switch; the whole cell is the click target. Non-zero when toggled. */
 int ui_filter_switch(struct nk_context *ctx, int *on);
+
+void ui_tooltip(struct nk_context *ctx, const char *text, struct nk_rect bounds,
+                float *timer, nk_bool *clicked, int above);
 
 /* Vector microphone glyph centered in box, slashed when muted (icons.c). */
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,

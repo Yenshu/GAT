@@ -4,27 +4,93 @@
 
 #include "app/ui.h"
 
-void text_block(struct nk_context *ctx, const char *text, struct nk_color color)
+/* Bytes fitting one wrapped line, using the same space-only breaking as Nuklear. */
+static int wrap_clamp_len(const struct nk_user_font *font, const char *text, int len,
+                          float width)
+{
+    int fit = 0, sep_len = 0, glyph_len;
+    float used = 0.0f;
+    nk_rune unicode = 0;
+
+    glyph_len = nk_utf_decode(text, &unicode, len);
+    while (glyph_len && used < width && fit < len) {
+        fit += glyph_len;
+        if (unicode == ' ')
+            sep_len = fit;
+        used = font->width(font->userdata, font->height, text, fit);
+        glyph_len = nk_utf_decode(text + fit, &unicode, len - fit);
+    }
+    if (fit >= len)
+        return len;
+    return sep_len ? sep_len : fit;
+}
+
+static int wrapped_line_count(const struct nk_user_font *font, const char *text, int len,
+                              float width)
+{
+    int lines = 0, fitting;
+
+    while (len > 0) {
+        fitting = wrap_clamp_len(font, text, len, width);
+        if (fitting <= 0)
+            break;
+        lines++;
+        text += fitting;
+        len -= fitting;
+    }
+    return NK_MAX(lines, 1);
+}
+
+#define TEXT_BLOCK_LINE_CAP 512
+
+static size_t block_segment_len(const char *p, const char *nl)
+{
+    size_t len = nl ? (size_t)(nl - p) : strlen(p);
+
+    return NK_MIN(len, (size_t)TEXT_BLOCK_LINE_CAP - 1);
+}
+
+static float segment_row_height(struct nk_context *ctx, const char *text, int len,
+                                float row_width)
 {
     const struct nk_user_font *font = ctx->style.font;
-    char line[512];
+    float width = row_width - 2.0f * ctx->style.text.padding.x;
+    int lines = width > 0.0f ? wrapped_line_count(font, text, len, width) : 1;
+
+    /* nk_widget_text_wrap stops when a line ends exactly at the row bottom. */
+    return (float)lines * (font->height + 2.0f * ctx->style.text.padding.y) +
+           SC(1.0f);
+}
+
+float text_block_height(struct nk_context *ctx, const char *text, float row_width)
+{
     const char *p = text, *nl;
-    float width;
-    int lines;
+    float height = 0.0f;
     size_t len;
 
     while (*p) {
         nl = strchr(p, '\n');
-        len = nl ? (size_t)(nl - p) : strlen(p);
-        if (len >= sizeof(line))
-            len = sizeof(line) - 1;
+        len = block_segment_len(p, nl);
+        height += segment_row_height(ctx, p, (int)len, row_width) +
+                  ctx->style.window.spacing.y;
+        p += nl ? (size_t)(nl - p) + 1 : strlen(p);
+    }
+    return height;
+}
+
+void text_block(struct nk_context *ctx, const char *text, struct nk_color color)
+{
+    char line[TEXT_BLOCK_LINE_CAP];
+    const char *p = text, *nl;
+    float row_width = ctx->current->layout->bounds.w;
+    size_t len;
+
+    while (*p) {
+        nl = strchr(p, '\n');
+        len = block_segment_len(p, nl);
         memcpy(line, p, len);
         line[len] = '\0';
-        width = nk_window_get_content_region(ctx).w - SC(8.0f);
-        lines = 1;
-        if (width > 0.0f)
-            lines += (int)(font->width(font->userdata, font->height, line, (int)len) / width);
-        nk_layout_row_dynamic(ctx, (float)lines * (font->height + SC(3.0f)) + SC(2.0f), 1);
+        nk_layout_row_dynamic(ctx, segment_row_height(ctx, line, (int)len, row_width), 1);
         nk_label_colored_wrap(ctx, line, color);
         p += nl ? (size_t)(nl - p) + 1 : strlen(p);
     }

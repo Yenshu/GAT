@@ -83,4 +83,7 @@ const char *const i18n_strings_fr[STR_COUNT] = {
     [STR_ERR_OUTPUT_UNAVAILABLE] =
         "La sortie \"%s\" est indisponible. Choisissez Auto ou une autre sortie.",
     [STR_ERR_OPEN_BROWSER] = "Impossible d'ouvrir un navigateur web.",
+    [STR_TIP_COPY_VERSION] = "Copier la version",
+    [STR_TIP_NOISE_FILTER] =
+        "Ce bouton choisit l'audio filtré\nou le signal brut du microphone.",
 };
