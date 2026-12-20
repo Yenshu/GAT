@@ -6,9 +6,10 @@
 
 /*
  * Generic controls and their shared helpers, no App dependency: the buttons
- * and the filter switch (buttons.c, filter_switch.c), the text measuring
- * helpers (text.c) and the pointer-cursor hover tracking (cursor.c). The
- * suede palette they draw with is in app/theme/colors.h.
+ * and the filter switch (buttons.c, filter_switch.c), the canvas-drawn
+ * vector icons (icons.c), the text measuring helpers (text.c) and the
+ * pointer-cursor hover tracking (cursor.c).
+ * The suede palette they draw with is in app/theme/colors.h.
  */
 
 /* Icon glyphs in the embedded DejaVu subset (see i18n_glyph_ranges). */
@@ -52,6 +53,10 @@ float button_label_width(struct nk_context *ctx, const char *label);
 /* On/off pill switch; the whole cell is the click target. Non-zero when toggled. */
 int ui_filter_switch(struct nk_context *ctx, int *on);
 
+/* Vector microphone glyph centered in box, slashed when muted (icons.c). */
+void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
+                 struct nk_color color, int muted);
+
 /* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled. */
 int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur);
@@ -59,7 +64,9 @@ int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *gly
 /* Not for an already disabled section: its disable_end re-enables. */
 int ui_button(struct nk_context *ctx, const char *label, int enabled, UiCursor *cur);
 
-/* Primary action button: the tan accent, or the muted-red one when `danger`. */
-int ui_action_button(struct nk_context *ctx, const char *label, int danger, UiCursor *cur);
+/* Primary action button plus the mic glyph, live or slashed (muted), left of
+ * the label: the tan accent, or the muted-red one when `danger`. */
+int ui_action_button_mic(struct nk_context *ctx, const char *label, int danger,
+                         UiCursor *cur, int muted);
 
 #endif
