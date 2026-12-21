@@ -2,8 +2,10 @@
 
 #include "app/ui.h"
 
-/* No muted-microphone glyph exists in Unicode and the embedded font is a
- * Latin subset anyway, so icons are canvas vector shapes. */
+/* The embedded icon font only carries the gear and refresh glyphs and no
+ * muted-microphone glyph exists in Unicode, so the mic stays a canvas
+ * vector shape. */
+
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
                  struct nk_color color, int muted)
 {

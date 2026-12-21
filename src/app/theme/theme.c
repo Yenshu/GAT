@@ -46,15 +46,16 @@ static const struct nk_color kTheme[NK_COLOR_COUNT] = {
 void theme_suede(struct nk_context *ctx)
 {
     nk_style_from_table(ctx, kTheme);
-    ctx->style.button.rounding = SC(6.0f);
-    ctx->style.combo.rounding = SC(4.0f);
-    ctx->style.progress.rounding = SC(4.0f);
-    ctx->style.progress.cursor_rounding = SC(4.0f);
+    /* emmessen.net shape language: sharp square corners, thin 1px borders. */
+    ctx->style.button.rounding = 0.0f;
+    ctx->style.combo.rounding = 0.0f;
+    ctx->style.progress.rounding = 0.0f;
+    ctx->style.progress.cursor_rounding = 0.0f;
     ctx->style.window.padding = nk_vec2(SC(10.0f), SC(8.0f));
     ctx->style.window.spacing = nk_vec2(SC(4.0f), SC(4.0f));
     ctx->style.window.scrollbar_size = nk_vec2(SC(10.0f), SC(10.0f));
     ctx->style.window.min_row_height_padding = SC(8.0f);
-    ctx->style.window.border = SC(2.0f);
+    ctx->style.window.border = SC(1.0f);
     ctx->style.window.group_border_color = nk_rgba(0, 0, 0, 0);
 }
 

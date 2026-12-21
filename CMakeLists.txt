@@ -291,16 +291,22 @@ if(APPLE)
   target_compile_definitions(gat-nk PUBLIC GL_SILENCE_DEPRECATION)
 endif()
 
-# The GUI font is compiled in as a C array by the mkfont host tool, so no font file
-# is needed at runtime; it only re-runs when the TTF (or mkfont) changes.
-set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/DejaVuSans-Latin.ttf)
-set(GUI_FONT_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_font.c)
+# The GUI fonts are compiled in as C arrays by the mkfont host tool, so no font
+# files are needed at runtime; it only re-runs when a TTF (or mkfont) changes.
 add_executable(mkfont src/assets/mkfont.c)
 gat_warnings(mkfont)
-add_custom_command(OUTPUT ${GUI_FONT_C}
-  COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_C}
-  DEPENDS mkfont ${GUI_FONT_TTF}
-  COMMENT "Embedding ${GUI_FONT_TTF}")
+set(GUI_FONT_C "")
+foreach(GUI_FONT_NAME Lexend-Regular-Latin Lexend-SemiBold-Latin dejavusans-icons)
+  string(TOLOWER ${GUI_FONT_NAME} GUI_FONT_LOWER)
+  string(REPLACE "-" "_" GUI_FONT_SYM ${GUI_FONT_LOWER})
+  set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/${GUI_FONT_NAME}.ttf)
+  set(GUI_FONT_ONE_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_${GUI_FONT_SYM}.c)
+  add_custom_command(OUTPUT ${GUI_FONT_ONE_C}
+    COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_ONE_C} embedded_${GUI_FONT_SYM}_ttf
+    DEPENDS mkfont ${GUI_FONT_TTF}
+    COMMENT "Embedding ${GUI_FONT_TTF}")
+  list(APPEND GUI_FONT_C ${GUI_FONT_ONE_C})
+endforeach()
 
 # Footer version: PROJECT_VERSION unless overridden at configure time (releases pass it via -D).
 set(GAT_VERSION "" CACHE STRING "Version string (GUI footer and --version)")

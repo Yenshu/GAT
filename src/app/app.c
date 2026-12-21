@@ -36,6 +36,16 @@ float ui_px(float v)
     return ui_round(v * g_app.scale);
 }
 
+const struct nk_user_font *ui_font_semibold(void)
+{
+    return g_app.font_semibold;
+}
+
+const struct nk_user_font *ui_font_label(void)
+{
+    return g_app.font_label;
+}
+
 const struct nk_user_font *ui_font_icon(void)
 {
     return g_app.font_icon;

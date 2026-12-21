@@ -6,7 +6,7 @@
  * loading); the public functions are in licenses.h.
  */
 
-#define LICENSE_COUNT 6
+#define LICENSE_COUNT 7
 
 typedef struct {
     const char *title; /* project name, stays English */

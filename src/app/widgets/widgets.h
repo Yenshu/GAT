@@ -12,7 +12,7 @@
  * The suede palette they draw with is in app/theme/colors.h.
  */
 
-/* Icon glyphs in the embedded DejaVu subset (see i18n_glyph_ranges). */
+/* Icon-font glyphs (baked from dejavusans-icons.ttf) for ui_icon_button. */
 #define ICON_GEAR    "\xE2\x9A\x99" /* U+2699 GEAR */
 #define ICON_REFRESH "\xE2\x9F\xB3" /* U+27F3 CLOCKWISE GAPPED CIRCLE ARROW */
 
@@ -53,6 +53,13 @@ float text_width(struct nk_context *ctx, const char *s);
 /* Width of a label inside a button cell: text plus the button's side padding. */
 float button_label_width(struct nk_context *ctx, const char *label);
 
+/*
+ * Push/pop a font weight around a widget call; no-ops when `font` is NULL.
+ *   int fp = font_push(ctx, ui_font_label()); ...; font_pop(ctx, fp);
+ */
+int font_push(struct nk_context *ctx, const struct nk_user_font *font);
+void font_pop(struct nk_context *ctx, int pushed);
+
 /* On/off pill switch; the whole cell is the click target. Non-zero when toggled. */
 int ui_filter_switch(struct nk_context *ctx, int *on);
 
@@ -63,7 +70,8 @@ void ui_tooltip(struct nk_context *ctx, const char *text, struct nk_rect bounds,
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
                  struct nk_color color, int muted);
 
-/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled. */
+/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled.
+ * `glyph` is an ICON_* icon-font glyph. */
 int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur);
 
