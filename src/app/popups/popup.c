@@ -19,13 +19,18 @@ int popup_begin(struct nk_context *ctx, Popup *p, const char *id, const char *ti
 #else
     p->pressed = nk_input_is_mouse_pressed(&ctx->input, NK_BUTTON_LEFT);
 #endif
+    int fp, begun;
+
     bounds.w = NK_MIN(w, host_w - SC(8.0f));
     bounds.h = NK_MIN(h, host_h - SC(8.0f));
     bounds.x = ui_round((host_w - bounds.w) * 0.5f);
     bounds.y = ui_round((host_h - bounds.h) * 0.5f);
-    return nk_begin_titled(ctx, id, title, bounds, NK_WINDOW_TITLE | NK_WINDOW_BORDER |
-                                                  NK_WINDOW_MOVABLE |
-                                                  NK_WINDOW_CLOSABLE | extra);
+    fp = font_push(ctx, ui_font_semibold()); /* semibold titlebar text */
+    begun = nk_begin_titled(ctx, id, title, bounds, NK_WINDOW_TITLE | NK_WINDOW_BORDER |
+                                                    NK_WINDOW_MOVABLE |
+                                                    NK_WINDOW_CLOSABLE | extra);
+    font_pop(ctx, fp);
+    return begun;
 }
 
 void popup_end(struct nk_context *ctx, const Popup *p, int *open, UiCursor *cur)

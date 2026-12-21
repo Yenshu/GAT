@@ -39,8 +39,6 @@ const unsigned int i18n_glyph_ranges[] = {
     0x2010, 0x2030,   /* general punctuation */
     0x20AC, 0x20AC,   /* euro */
     0x2122, 0x2122,   /* trademark */
-    0x2699, 0x2699,   /* gear (settings icon) */
-    0x27F3, 0x27F3,   /* clockwise circled arrow (refresh icon) */
     0
 };
 

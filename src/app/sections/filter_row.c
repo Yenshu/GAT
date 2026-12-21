@@ -10,9 +10,13 @@ void filter_row_draw(struct nk_context *ctx, App *app)
     static nk_bool tooltip_clicked;
     struct nk_rect label_cell, switch_cell, tip_cell;
 
+    int fp;
+
     nk_layout_row(ctx, NK_DYNAMIC, SC(ROW), 2, filter_cols);
     label_cell = nk_widget_bounds(ctx);
+    fp = font_push(ctx, ui_font_label());
     nk_label(ctx, i18n_str(STR_NOISE_FILTER), NK_TEXT_LEFT);
+    font_pop(ctx, fp);
     switch_cell = nk_widget_bounds(ctx);
     click_cursor(ctx, &app->cursor);
     if (ui_filter_switch(ctx, &app->filter_on)) {

@@ -16,7 +16,7 @@
 
 #define WINDOW_WIDTH 320
 #define WINDOW_HEIGHT 440
-#define FONT_HEIGHT 14.0f
+#define FONT_HEIGHT 16.10f
 #define ROW 26
 #define LABEL_ROW 20
 #define COMBO_ROW 22 /* row height of one item inside a combo dropdown */
@@ -29,7 +29,8 @@
 typedef struct {
     float scale;        /* layout scale: content scale / framebuffer scale, see ui_scale() */
     float raster_scale; /* font raster scale: raw window content scale */
-    const struct nk_user_font *font_icon; /* icon glyph font, NULL until app_init_nuklear */
+    const struct nk_user_font *font_semibold; /* buttons/titles weight, NULL until app_init_nuklear */
+    const struct nk_user_font *font_label;    /* semibold, slightly smaller: section labels */
     Engine *engine;
     VirtualMic vmic; /* Linux virtual mic made by engine_auto_output(), see app_release_vmic() */
     const EngineDevice *devs;

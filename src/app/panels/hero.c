@@ -29,6 +29,7 @@ static void draw_waveform(struct nk_command_buffer *canvas, struct nk_rect area,
 void hero_draw(struct nk_context *ctx, App *app)
 {
     static const struct nk_color panel = SUEDE_PANEL;
+    static const struct nk_color seam = CHROME_SEP;
     static const struct nk_color tan = SUEDE_TAN;
     static const struct nk_color green = SUEDE_OK;
     static const struct nk_color tan_dim = {120, 92, 53, 255};
@@ -42,8 +43,9 @@ void hero_draw(struct nk_context *ctx, App *app)
     if (nk_widget(&cell, ctx) == NK_WIDGET_INVALID)
         return;
     canvas = nk_window_get_canvas(ctx);
-    /* The icon's rounded square: corner radius 0.22 of the side (icon.c). */
-    nk_fill_rect(canvas, cell, cell.h * 0.22f, panel);
+    /* The site's card look: sharp corners and a 1px seam around the flat fill. */
+    nk_fill_rect(canvas, cell, 0.0f, panel);
+    nk_stroke_rect(canvas, cell, 0.0f, SC(1.0f), seam);
 
     /* Eased so the bars don't snap between the 100 ms stats refreshes;
      * frame-rate independent (0.35 per 100 ms). */

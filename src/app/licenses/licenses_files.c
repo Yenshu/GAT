@@ -68,8 +68,8 @@ License g_licenses[LICENSE_COUNT] = {
      "https://github.com/glfw/glfw/blob/master/LICENSE.md", 0, NULL},
     {"Nuklear", "LICENSE-nuklear.txt",
      "https://github.com/Immediate-Mode-UI/Nuklear/blob/master/LICENSE", 0, NULL},
-    {"DejaVu Sans (font)", "LICENSE-dejavu-font.txt",
-     "https://dejavu-fonts.github.io/License.html",
+    {"Lexend (font)", "LICENSE-lexend-font.txt",
+     "https://scripts.sil.org/OFL",
      0, NULL},
 };
 

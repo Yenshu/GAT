@@ -9,22 +9,17 @@
 static const struct nk_color cream = SUEDE_CREAM;
 static const struct nk_color grey = SUEDE_GREY;
 
-static void draw_icon(struct nk_command_buffer *canvas, struct nk_context *ctx,
-                      struct nk_rect cell, const char *glyph, struct nk_color color)
+static void draw_icon(struct nk_command_buffer *canvas, struct nk_rect cell,
+                      UiIcon icon, struct nk_color color)
 {
-    const struct nk_user_font *font = ui_font_icon();
-    int len = (int)strlen(glyph);
-    float tw;
-    struct nk_rect text;
+    float side = NK_MIN(cell.w, cell.h) * 0.8f;
+    struct nk_rect box = nk_rect(ui_round(cell.x + (cell.w - side) * 0.5f),
+                                 ui_round(cell.y + (cell.h - side) * 0.5f), side, side);
 
-    if (!font)
-        font = ctx->style.font;
-    tw = font->width(font->userdata, font->height, glyph, len);
-    text = nk_rect(ui_round(cell.x + (cell.w - tw) * 0.5f),
-                   ui_round(cell.y + (cell.h - font->height) * 0.5f),
-                   tw, font->height);
-
-    nk_draw_text(canvas, text, glyph, len, font, nk_rgba(0, 0, 0, 0), color);
+    if (icon == UI_ICON_GEAR)
+        ui_draw_gear(canvas, box, color);
+    else
+        ui_draw_refresh(canvas, box, color);
 }
 
 static int icon_button(struct nk_context *ctx, struct nk_rect *cell)
@@ -34,7 +29,7 @@ static int icon_button(struct nk_context *ctx, struct nk_rect *cell)
     return nk_input_is_mouse_click_in_rect(&ctx->input, NK_BUTTON_LEFT, *cell);
 }
 
-int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
+int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, UiIcon icon,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur)
 {
     static const struct nk_color hot = SUEDE_HOVER;
@@ -51,19 +46,21 @@ int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *gly
         nk_fill_rect(canvas,
                      nk_rect(cell->x + hot_pad.x, cell->y + hot_pad.y,
                              cell->w - 2.0f * hot_pad.x, cell->h - 2.0f * hot_pad.y),
-                     SC(4.0f), hot);
-    draw_icon(canvas, ctx, *cell, glyph, enabled ? cream : grey);
+                     0.0f, hot);
+    draw_icon(canvas, *cell, icon, enabled ? cream : grey);
     return clicked;
 }
 
 int ui_button(struct nk_context *ctx, const char *label, int enabled, UiCursor *cur)
 {
-    int clicked;
+    int clicked, fp;
 
     if (!enabled)
         nk_widget_disable_begin(ctx);
+    fp = font_push(ctx, ui_font_semibold());
     click_cursor(ctx, cur);
     clicked = nk_button_label(ctx, label);
+    font_pop(ctx, fp);
     if (!enabled)
         nk_widget_disable_end(ctx);
     return clicked;
@@ -76,7 +73,7 @@ int ui_action_button_mic(struct nk_context *ctx, const char *label, int danger,
     static const struct nk_color ink = {37, 50, 76, 255};
     struct nk_rect cell, icon_box, text;
     struct nk_command_buffer *canvas;
-    const struct nk_user_font *font = ctx->style.font;
+    const struct nk_user_font *font = ui_font_semibold();
     struct nk_color color = danger ? cream : ink;
     float side = SC(17.0f), gap = SC(6.0f);
     float tw, group_w, gx;
@@ -91,6 +88,8 @@ int ui_action_button_mic(struct nk_context *ctx, const char *label, int danger,
     clicked = nk_button_label(ctx, "");
     accent_pop(ctx);
 
+    if (!font)
+        font = ctx->style.font;
     len = (int)strlen(label);
     tw = font->width(font->userdata, font->height, label, len);
     group_w = side + gap + tw;

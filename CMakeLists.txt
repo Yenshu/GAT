@@ -291,16 +291,21 @@ if(APPLE)
   target_compile_definitions(gat-nk PUBLIC GL_SILENCE_DEPRECATION)
 endif()
 
-# The GUI font is compiled in as a C array by the mkfont host tool, so no font file
-# is needed at runtime; it only re-runs when the TTF (or mkfont) changes.
-set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/DejaVuSans-Latin.ttf)
-set(GUI_FONT_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_font.c)
+# The GUI fonts are compiled in as C arrays by the mkfont host tool, so no font
+# files are needed at runtime; it only re-runs when a TTF (or mkfont) changes.
 add_executable(mkfont src/assets/mkfont.c)
 gat_warnings(mkfont)
-add_custom_command(OUTPUT ${GUI_FONT_C}
-  COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_C}
-  DEPENDS mkfont ${GUI_FONT_TTF}
-  COMMENT "Embedding ${GUI_FONT_TTF}")
+set(GUI_FONT_C "")
+foreach(weight Regular SemiBold)
+  string(TOLOWER ${weight} weight_lower)
+  set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/Lexend-${weight}-Latin.ttf)
+  set(GUI_FONT_WEIGHT_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_lexend_${weight_lower}.c)
+  add_custom_command(OUTPUT ${GUI_FONT_WEIGHT_C}
+    COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_WEIGHT_C} embedded_lexend_${weight_lower}_ttf
+    DEPENDS mkfont ${GUI_FONT_TTF}
+    COMMENT "Embedding ${GUI_FONT_TTF}")
+  list(APPEND GUI_FONT_C ${GUI_FONT_WEIGHT_C})
+endforeach()
 
 # Footer version: PROJECT_VERSION unless overridden at configure time (releases pass it via -D).
 set(GAT_VERSION "" CACHE STRING "Version string (GUI footer and --version)")

@@ -103,6 +103,20 @@ float text_width(struct nk_context *ctx, const char *s)
     return font->width(font->userdata, font->height, s, (int)strlen(s));
 }
 
+int font_push(struct nk_context *ctx, const struct nk_user_font *font)
+{
+    if (!font)
+        return 0;
+    nk_style_push_font(ctx, font);
+    return 1;
+}
+
+void font_pop(struct nk_context *ctx, int pushed)
+{
+    if (pushed)
+        nk_style_pop_font(ctx);
+}
+
 float button_label_width(struct nk_context *ctx, const char *label)
 {
     return text_width(ctx, label) + 2.0f * ctx->style.button.padding.x;
