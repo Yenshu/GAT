@@ -46,6 +46,11 @@ const struct nk_user_font *ui_font_label(void)
     return g_app.font_label;
 }
 
+const struct nk_user_font *ui_font_icon(void)
+{
+    return g_app.font_icon;
+}
+
 static volatile sig_atomic_t g_quit = 0;
 
 static void on_signal(int sig)

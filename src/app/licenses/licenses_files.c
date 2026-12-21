@@ -71,6 +71,9 @@ License g_licenses[LICENSE_COUNT] = {
     {"Lexend (font)", "LICENSE-lexend-font.txt",
      "https://scripts.sil.org/OFL",
      0, NULL},
+    {"DejaVu Sans (font)", "LICENSE-dejavu-font.txt",
+     "https://dejavu-fonts.github.io/License.html",
+     0, NULL},
 };
 
 void licenses_load(void)

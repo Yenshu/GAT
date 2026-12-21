@@ -30,7 +30,8 @@ typedef struct {
     float scale;        /* layout scale: content scale / framebuffer scale, see ui_scale() */
     float raster_scale; /* font raster scale: raw window content scale */
     const struct nk_user_font *font_semibold; /* buttons/titles weight, NULL until app_init_nuklear */
-    const struct nk_user_font *font_label;    /* semibold, slightly smaller: section labels */
+    const struct nk_user_font *font_label;    /* section labels; shares the semibold bake */
+    const struct nk_user_font *font_icon;     /* DejaVu gear/refresh glyphs, 1.45x face */
     Engine *engine;
     VirtualMic vmic; /* Linux virtual mic made by engine_auto_output(), see app_release_vmic() */
     const EngineDevice *devs;

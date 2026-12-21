@@ -6,7 +6,6 @@
 void device_rows_draw(struct nk_context *ctx, App *app)
 {
     struct nk_rect refresh_cell;
-
     int fp;
 
     if (app->running)
@@ -28,8 +27,8 @@ void device_rows_draw(struct nk_context *ctx, App *app)
     if (app->running)
         nk_widget_disable_end(ctx);
     nk_layout_row_push(ctx, SC(ICON_BTN));
-    if (ui_icon_button(ctx, &refresh_cell, UI_ICON_REFRESH, !app->running, nk_vec2(0.0f, 0.0f),
-                       &app->cursor))
+    if (ui_icon_button(ctx, &refresh_cell, ICON_REFRESH, !app->running,
+                       nk_vec2(0.0f, 0.0f), &app->cursor))
         app->refresh_pending = 1;
     nk_layout_row_end(ctx);
 }

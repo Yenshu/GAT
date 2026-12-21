@@ -9,17 +9,22 @@
 static const struct nk_color cream = SUEDE_CREAM;
 static const struct nk_color grey = SUEDE_GREY;
 
-static void draw_icon(struct nk_command_buffer *canvas, struct nk_rect cell,
-                      UiIcon icon, struct nk_color color)
+static void draw_icon(struct nk_command_buffer *canvas, struct nk_context *ctx,
+                      struct nk_rect cell, const char *glyph, struct nk_color color)
 {
-    float side = NK_MIN(cell.w, cell.h) * 0.8f;
-    struct nk_rect box = nk_rect(ui_round(cell.x + (cell.w - side) * 0.5f),
-                                 ui_round(cell.y + (cell.h - side) * 0.5f), side, side);
+    const struct nk_user_font *font = ui_font_icon();
+    int len = (int)strlen(glyph);
+    float tw;
+    struct nk_rect text;
 
-    if (icon == UI_ICON_GEAR)
-        ui_draw_gear(canvas, box, color);
-    else
-        ui_draw_refresh(canvas, box, color);
+    if (!font)
+        font = ctx->style.font;
+    tw = font->width(font->userdata, font->height, glyph, len);
+    text = nk_rect(ui_round(cell.x + (cell.w - tw) * 0.5f),
+                   ui_round(cell.y + (cell.h - font->height) * 0.5f),
+                   tw, font->height);
+
+    nk_draw_text(canvas, text, glyph, len, font, nk_rgba(0, 0, 0, 0), color);
 }
 
 static int icon_button(struct nk_context *ctx, struct nk_rect *cell)
@@ -29,7 +34,7 @@ static int icon_button(struct nk_context *ctx, struct nk_rect *cell)
     return nk_input_is_mouse_click_in_rect(&ctx->input, NK_BUTTON_LEFT, *cell);
 }
 
-int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, UiIcon icon,
+int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur)
 {
     static const struct nk_color hot = SUEDE_HOVER;
@@ -47,7 +52,7 @@ int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, UiIcon icon,
                      nk_rect(cell->x + hot_pad.x, cell->y + hot_pad.y,
                              cell->w - 2.0f * hot_pad.x, cell->h - 2.0f * hot_pad.y),
                      0.0f, hot);
-    draw_icon(canvas, *cell, icon, enabled ? cream : grey);
+    draw_icon(canvas, ctx, *cell, glyph, enabled ? cream : grey);
     return clicked;
 }
 

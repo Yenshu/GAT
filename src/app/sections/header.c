@@ -34,7 +34,7 @@ void header_draw(struct nk_context *ctx, App *app, const char *title,
     nk_label(ctx, title, NK_TEXT_LEFT);
     font_pop(ctx, fp);
     nk_layout_row_push(ctx, gear_w);
-    if (ui_icon_button(ctx, &gear_cell, UI_ICON_GEAR, 1, nk_vec2(SC(3.0f), SC(2.0f)),
+    if (ui_icon_button(ctx, &gear_cell, ICON_GEAR, 1, nk_vec2(SC(3.0f), SC(2.0f)),
                        &app->cursor))
         app->settings_open = !app->settings_open;
     nk_layout_row_end(ctx);

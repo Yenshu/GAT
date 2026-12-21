@@ -296,15 +296,15 @@ endif()
 add_executable(mkfont src/assets/mkfont.c)
 gat_warnings(mkfont)
 set(GUI_FONT_C "")
-foreach(weight Regular SemiBold)
-  string(TOLOWER ${weight} weight_lower)
-  set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/Lexend-${weight}-Latin.ttf)
-  set(GUI_FONT_WEIGHT_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_lexend_${weight_lower}.c)
-  add_custom_command(OUTPUT ${GUI_FONT_WEIGHT_C}
-    COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_WEIGHT_C} embedded_lexend_${weight_lower}_ttf
+foreach(GUI_FONT_NAME lexend-regular-latin lexend-semibold-latin dejavusans-icons)
+  string(MAKE_C_IDENTIFIER ${GUI_FONT_NAME} GUI_FONT_SYM)
+  set(GUI_FONT_TTF ${CMAKE_CURRENT_SOURCE_DIR}/src/assets/fonts/${GUI_FONT_NAME}.ttf)
+  set(GUI_FONT_ONE_C ${CMAKE_CURRENT_BINARY_DIR}/embedded_${GUI_FONT_SYM}.c)
+  add_custom_command(OUTPUT ${GUI_FONT_ONE_C}
+    COMMAND mkfont ${GUI_FONT_TTF} ${GUI_FONT_ONE_C} embedded_${GUI_FONT_SYM}_ttf
     DEPENDS mkfont ${GUI_FONT_TTF}
     COMMENT "Embedding ${GUI_FONT_TTF}")
-  list(APPEND GUI_FONT_C ${GUI_FONT_WEIGHT_C})
+  list(APPEND GUI_FONT_C ${GUI_FONT_ONE_C})
 endforeach()
 
 # Footer version: PROJECT_VERSION unless overridden at configure time (releases pass it via -D).

@@ -12,11 +12,9 @@
  * The suede palette they draw with is in app/theme/colors.h.
  */
 
-/* Vector-drawn icon identifiers for ui_icon_button (icons.c). */
-typedef enum {
-    UI_ICON_GEAR,
-    UI_ICON_REFRESH
-} UiIcon;
+/* Icon-font glyphs (baked from dejavusans-icons.ttf) for ui_icon_button. */
+#define ICON_GEAR    "\xE2\x9A\x99" /* U+2699 GEAR */
+#define ICON_REFRESH "\xE2\x9F\xB3" /* U+27F3 CLOCKWISE GAPPED CIRCLE ARROW */
 
 /*
  * Pointer-cursor tracking for the frame: which shape the pointer needs.
@@ -72,14 +70,9 @@ void ui_tooltip(struct nk_context *ctx, const char *text, struct nk_rect bounds,
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
                  struct nk_color color, int muted);
 
-/* Vector gear / circular-arrow glyphs centered in box (icons.c). */
-void ui_draw_gear(struct nk_command_buffer *canvas, struct nk_rect box,
-                  struct nk_color color);
-void ui_draw_refresh(struct nk_command_buffer *canvas, struct nk_rect box,
-                     struct nk_color color);
-
-/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled. */
-int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, UiIcon icon,
+/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled.
+ * `glyph` is an ICON_* icon-font glyph. */
+int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur);
 
 /* Not for an already disabled section: its disable_end re-enables. */
