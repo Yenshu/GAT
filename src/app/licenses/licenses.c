@@ -15,6 +15,8 @@
 #define GAT_VERSION "dev"
 #endif
 
+#define GAT_RELEASES_URL "https://github.com/Yenshu/GAT/releases/latest"
+
 #define LICENSES_W 312.0f
 #define LICENSES_H 380.0f
 
@@ -82,8 +84,8 @@ static void check_icon(struct nk_command_buffer *canvas, struct nk_rect r,
 
 /*
  * The footer's version text: a dim label that brightens on hover and gains
- * a text-height copy icon right of it. A left click copies this build's
- * version through Nuklear's clipboard hook (glfwSetClipboardString in
+ * a text-height copy icon right of it. A left click copies the latest-
+ * release URL through Nuklear's clipboard hook (glfwSetClipboardString in
  * the GLFW backend) and swaps the icon for a checkmark until the pointer
  * leaves the cell.
  */
@@ -105,13 +107,13 @@ static void version_link(struct nk_context *ctx, struct nk_color dim, UiCursor *
     nk_label_colored(ctx, GAT_VERSION, NK_TEXT_LEFT, hover ? hot : dim);
     if (nk_input_is_mouse_click_in_rect(&ctx->input, NK_BUTTON_LEFT, cell) &&
         ctx->clip.copy) {
-        ctx->clip.copy(ctx->clip.userdata, GAT_VERSION,
-                       (int)strlen(GAT_VERSION));
+        ctx->clip.copy(ctx->clip.userdata, GAT_RELEASES_URL,
+                       (int)strlen(GAT_RELEASES_URL));
         copied = 1;
         tooltip_clicked = nk_true;
         hover = 1; /* the click landed inside the cell */
     }
-    ui_tooltip(ctx, i18n_str(STR_TIP_COPY_VERSION), cell, &tooltip_timer,
+    ui_tooltip(ctx, i18n_str(STR_TIP_COPY_RELEASE), cell, &tooltip_timer,
                &tooltip_clicked, 1);
     if (!hover)
         return;

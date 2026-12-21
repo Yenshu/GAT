@@ -42,6 +42,5 @@ void status_panel_draw(struct nk_context *ctx, App *app)
     }
     nk_style_pop_style_item(ctx);
     ctx->style.window.group_padding = padding;
-    /* The site's card look: a sharp 1px seam around the flat fill. */
     nk_stroke_rect(nk_window_get_canvas(ctx), frame, 0.0f, SC(1.0f), seam);
 }
