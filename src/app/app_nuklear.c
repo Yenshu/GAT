@@ -49,10 +49,8 @@ static void font_snap_glyph_baseline(struct nk_font *font)
     }
 }
 
-/* DejaVuSans-Icons only carries the gear and refresh glyphs. */
 static const nk_rune icon_glyph_ranges[] = {0x2699, 0x2699, 0x27F3, 0x27F3, 0};
 
-/* One baked font: TTF from memory, the default font as the fallback. */
 static struct nk_font *font_bake(struct nk_font_atlas *atlas, const unsigned char *ttf,
                                  unsigned int ttf_len, float raster, const nk_rune *range)
 {
@@ -91,7 +89,6 @@ struct nk_context *app_init_nuklear(App *app, GLFWwindow *win)
                          icon_glyph_ranges);
     }
     nk_glfw3_font_stash_end();
-    /* Fonts are baked at raster resolution but laid out in window coordinates. */
     font_use_logical_height(font, font_logical_height(app, FONT_HEIGHT));
     font_use_logical_height(semibold, font_logical_height(app, FONT_HEIGHT));
     font_use_logical_height(icon, font_logical_height(app, FONT_HEIGHT * 1.45f));
@@ -100,7 +97,6 @@ struct nk_context *app_init_nuklear(App *app, GLFWwindow *win)
     font_snap_glyph_baseline(icon);
     app->font_icon = icon ? &icon->handle : (font ? &font->handle : NULL);
     app->font_semibold = semibold ? &semibold->handle : (font ? &font->handle : NULL);
-    /* Section labels share the semibold bake: weight alone marks them. */
     app->font_label = app->font_semibold;
     if (font)
         nk_style_set_font(ctx, &font->handle);

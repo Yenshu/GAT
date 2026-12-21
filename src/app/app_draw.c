@@ -20,7 +20,7 @@ void app_draw(struct nk_context *ctx, App *app, int width, int height)
     const char *title;
     nk_flags flags = NK_WINDOW_NO_SCROLLBAR;
     float content_h;
-    int fp, begun;
+    int begun;
 
     title = i18n_str(STR_WINDOW_TITLE);
     app->cursor.hand = app->cursor.no = 0;
@@ -31,10 +31,9 @@ void app_draw(struct nk_context *ctx, App *app, int width, int height)
             app->uncollapse = 0;
         }
     }
-    fp = font_push(ctx, ui_font_semibold()); /* pinned-mode titlebar text */
-    begun = nk_begin_titled(ctx, "main", title, nk_rect(0, 0, (float)width, (float)height),
+    /* No titlebar text: header_draw() already shows the title. */
+    begun = nk_begin_titled(ctx, "main", "", nk_rect(0, 0, (float)width, (float)height),
                             flags);
-    font_pop(ctx, fp);
     if (!begun) {
         nk_end(ctx);
         /* The header's minus button collapsed the window: hide it to tray. */

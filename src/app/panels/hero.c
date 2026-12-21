@@ -43,7 +43,6 @@ void hero_draw(struct nk_context *ctx, App *app)
     if (nk_widget(&cell, ctx) == NK_WIDGET_INVALID)
         return;
     canvas = nk_window_get_canvas(ctx);
-    /* The site's card look: sharp corners and a 1px seam around the flat fill. */
     nk_fill_rect(canvas, cell, 0.0f, panel);
     nk_stroke_rect(canvas, cell, 0.0f, SC(1.0f), seam);
 
