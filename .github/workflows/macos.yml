@@ -18,7 +18,7 @@ on:
         options: [package, test, both]
         default: package
       release_tag:
-        description: Existing release tag to upload the archive to (e.g. v0.1.1); empty = artifact only
+        description: Existing release tag to upload the archive to (e.g. v0.1.2); empty = artifact only
         type: string
         default: ''
 
