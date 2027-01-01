@@ -10,9 +10,7 @@ float ui_scale(void);
 /* Round a value already in scaled UI coordinates to a whole pixel. */
 float ui_round(float v);
 
-/* Lexend SemiBold at the body height, set by app_init_nuklear; NULL before.
- * ui_font_label is the section-label font (currently shares the semibold bake),
- * ui_font_icon the DejaVu gear/refresh font baked at a larger face. */
+/* The baked UI fonts, set by app_init_nuklear; NULL before. */
 const struct nk_user_font *ui_font_semibold(void);
 const struct nk_user_font *ui_font_label(void);
 const struct nk_user_font *ui_font_icon(void);

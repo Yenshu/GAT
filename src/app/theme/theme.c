@@ -46,7 +46,6 @@ static const struct nk_color kTheme[NK_COLOR_COUNT] = {
 void theme_suede(struct nk_context *ctx)
 {
     nk_style_from_table(ctx, kTheme);
-    /* emmessen.net shape language: sharp square corners, thin 1px borders. */
     ctx->style.button.rounding = 0.0f;
     ctx->style.combo.rounding = 0.0f;
     ctx->style.progress.rounding = 0.0f;

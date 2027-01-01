@@ -15,8 +15,8 @@
  * log function as complete lines.
  */
 
-#define ENGINE_RING_CAPACITY (DENOISER_SAMPLE_RATE)     /* 1 s of headroom */
-#define ENGINE_MAX_BUFFERED (DENOISER_SAMPLE_RATE / 10) /* 100 ms latency cap */
+#define ENGINE_RING_CAPACITY 100 /* frames; ~1 s of headroom */
+#define ENGINE_MAX_BUFFERED 10   /* frames; 100 ms latency cap */
 
 typedef struct Engine Engine;
 
@@ -40,6 +40,10 @@ typedef struct {
     unsigned long underflows; /* playback samples replaced with silence */
     unsigned long dropped;    /* samples skipped to bound latency */
     unsigned long overflows;  /* capture samples lost to a full ring */
+    long long latency_last_ns; /* last end-to-end latency estimate */
+    long long latency_min_ns;  /* smallest estimate; 0 when never measured */
+    long long latency_max_ns;  /* largest estimate; 0 when never measured */
+    unsigned long latency_count; /* output blocks measured so far */
 } EngineStats;
 
 Engine *engine_create(void);

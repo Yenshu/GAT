@@ -4,13 +4,13 @@
  */
 #include "pcm_test.h"
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "core/playback.h"
-#include "core/ringbuf.h"
 #include "rnnoise.h"
 
 int16_t g_in[TOTAL];
@@ -153,94 +153,111 @@ static void test_in_place(void)
     printf("ok   in-place and separate-buffer processing agree\n");
 }
 
-static void test_ringbuf(void)
+/*
+ * Feeds input through the assembler exactly like the capture callback does,
+ * then drives playback_fill() once per chunk.
+ */
+static void feed_capture(FrameAssembler *a, FrameRing *ring, const int16_t *samples,
+                         size_t count)
 {
-    RingBuf ring;
-    int16_t in[12], out[12];
+    Frame out_frames[8];
+    size_t emitted;
     size_t i;
 
-    for (i = 0; i < 12; i++)
-        in[i] = (int16_t)(100 + i);
-    memset(out, 0, sizeof(out));
-    CHECK(ringbuf_init(&ring, 8) == 0, "ring setup");
-    CHECK(ring.capacity == 8 && ringbuf_available(&ring) == 0, "initial ring state");
-    CHECK(ringbuf_write(&ring, in, 6) == 6, "initial write");
-    CHECK(ringbuf_available(&ring) == 6 && ringbuf_available(&ring) <= ring.capacity,
-          "available after initial write");
-    CHECK(ringbuf_read(&ring, out, 4) == 4, "initial read");
-    CHECK(memcmp(out, in, 4 * sizeof(int16_t)) == 0, "initial read ordering");
-    CHECK(ringbuf_available(&ring) == 2 && ringbuf_available(&ring) <= ring.capacity,
-          "available after initial read");
-    CHECK(ringbuf_write(&ring, in + 6, 6) == 6, "wrapping write");
-    CHECK(ringbuf_available(&ring) == ring.capacity, "ring did not fill");
-    CHECK(ringbuf_write(&ring, in, 1) == 0 && ringbuf_available(&ring) <= ring.capacity,
-          "write into a full ring");
-    CHECK(ringbuf_skip(&ring, 3) == 3, "skip wrapped samples");
-    CHECK(ringbuf_available(&ring) == 5 && ringbuf_available(&ring) <= ring.capacity,
-          "available after skip");
-    CHECK(ringbuf_read(&ring, out, 8) == 5, "read remaining wrapped samples");
-    CHECK(memcmp(out, in + 7, 5 * sizeof(int16_t)) == 0, "wrapped read ordering");
-    CHECK(ringbuf_available(&ring) == 0 && ringbuf_read(&ring, out, 1) == 0,
-          "read from an empty ring");
-    CHECK(ringbuf_skip(&ring, 1) == 0, "skip an empty ring");
-    CHECK(ringbuf_write(&ring, in, 12) == 8, "partial write when full");
-    CHECK(ringbuf_available(&ring) == ring.capacity, "available after partial write");
-    CHECK(ringbuf_read(&ring, out, 12) == 8, "read after partial write");
-    CHECK(memcmp(out, in, 8 * sizeof(int16_t)) == 0, "partial write ordering");
-    CHECK(ringbuf_available(&ring) == 0, "ring not drained");
-    ringbuf_free(&ring);
-    printf("ok   ring buffer preserves ordering and bounds across wraparound\n");
+    emitted = frame_assembler_feed(a, samples, count, 0, 0, TIMESTAMP_ESTIMATED, out_frames, 8);
+    for (i = 0; i < emitted; i++)
+        frame_ring_write(ring, &out_frames[i]);
 }
 
-/* Drives playback_fill() through a ring holding `fill` samples every 5th callback. */
-static void check_playback(size_t fill)
+/*
+ * The end-to-end regression oracle: continuous input must produce the same
+ * denoised output as before the frame pipeline existed. Every callback
+ * writes exactly one frame of input and plays one frame back, so output
+ * frame n must equal reference frame n bit for bit.
+ */
+static void test_playback_continuous(void)
 {
-    RingBuf ring;
+    FrameRing ring;
+    FrameAssembler a;
     Playback p;
-    Denoiser *ref = denoiser_create();
-    int16_t out[FRAME], expect[FRAME];
-    size_t frame, pos = 0, expected_underflows = 0;
-    unsigned long underflows;
+    size_t frame;
 
-    CHECK(ref && ringbuf_init(&ring, DENOISER_SAMPLE_RATE) == 0, "setup");
+    CHECK(frame_ring_init(&ring, 100) == 0, "ring setup");
+    frame_assembler_init(&a);
     memset(&p, 0, sizeof(p));
     p.ring = &ring;
     p.denoiser = denoiser_create();
-    p.max_buffered = DENOISER_SAMPLE_RATE / 10;
+    frame_serializer_init(&p.serializer, p.denoiser, 10);
     atomic_init(&p.underflows, 0UL);
     atomic_init(&p.dropped, 0UL);
     CHECK(p.denoiser, "denoiser_create");
 
     for (frame = 0; frame < 50; frame++) {
-        /* Every 5th callback finds only `fill` samples (an underflow). */
-        size_t n = frame % 5 == 4 ? fill : FRAME;
+        int16_t out[FRAME];
 
-        ringbuf_write(&ring, g_in + pos, n);
-        memset(expect, 0, sizeof(expect));
-        memcpy(expect, g_in + pos, n * sizeof(int16_t));
-        denoiser_process(ref, expect, expect);
-        pos += n;
-        expected_underflows += FRAME - n;
-
-        playback_fill(&p, out, FRAME);
-        CHECK(memcmp(out, expect, sizeof(out)) == 0, "callback %lu differs",
+        feed_capture(&a, &ring, g_in + frame * FRAME, FRAME);
+        playback_fill(&p, out, FRAME, 0);
+        CHECK(memcmp(out, g_ref + frame * FRAME, sizeof(out)) == 0,
+              "continuous frame %lu differs from the RNNoise reference",
               (unsigned long)frame);
     }
-    underflows = atomic_load_explicit(&p.underflows, memory_order_relaxed);
-    CHECK(underflows == expected_underflows, "%lu underflows, expected %lu", underflows,
-          (unsigned long)expected_underflows);
+    CHECK(atomic_load_explicit(&p.underflows, memory_order_relaxed) == 0,
+          "continuous stream must not underflow");
     CHECK(denoiser_frames_processed(p.denoiser) == 50, "%lu frames processed",
           denoiser_frames_processed(p.denoiser));
     denoiser_destroy(p.denoiser);
-    denoiser_destroy(ref);
-    ringbuf_free(&ring);
+    frame_ring_free(&ring);
+    printf("ok   continuous playback matches the RNNoise reference through the frame pipeline\n");
 }
 
+/*
+ * Underflow semantics of the new pipeline: incomplete input is carried, not
+ * lost, and missing output is pure silence - never denoised partial frames.
+ */
 static void test_playback_underflow(void)
 {
-    check_playback(0);
-    check_playback(200);
-    printf("ok   playback zero-fills underflows and counts them\n");
+    FrameRing ring;
+    FrameAssembler a;
+    Playback p;
+    int16_t out[FRAME];
+    size_t i;
+    int silent;
+
+    CHECK(frame_ring_init(&ring, 100) == 0, "ring setup");
+    frame_assembler_init(&a);
+    memset(&p, 0, sizeof(p));
+    p.ring = &ring;
+    p.denoiser = denoiser_create();
+    frame_serializer_init(&p.serializer, p.denoiser, 10);
+    atomic_init(&p.underflows, 0UL);
+    atomic_init(&p.dropped, 0UL);
+    CHECK(p.denoiser, "denoiser_create");
+
+    /* 200 samples complete no frame: the output is pure silence. */
+    feed_capture(&a, &ring, g_in, 200);
+    playback_fill(&p, out, FRAME, 0);
+    silent = 1;
+    for (i = 0; i < FRAME; i++)
+        if (out[i] != 0)
+            silent = 0;
+    CHECK(silent, "incomplete input must produce pure silence");
+    CHECK(atomic_load_explicit(&p.underflows, memory_order_relaxed) == FRAME,
+          "underflow count wrong");
+    CHECK(denoiser_frames_processed(p.denoiser) == 0,
+          "silence must not consume denoiser frames");
+
+    /* 280 more samples complete the frame: the carried 200 are not lost,
+     * and the output is exactly the reference frame over the continuous
+     * stream. */
+    feed_capture(&a, &ring, g_in + 200, 280);
+    playback_fill(&p, out, FRAME, 0);
+    CHECK(memcmp(out, g_ref, sizeof(out)) == 0,
+          "carry-completed frame differs from the reference");
+    CHECK(denoiser_frames_processed(p.denoiser) == 1, "frame not processed once");
+
+    denoiser_destroy(p.denoiser);
+    frame_ring_free(&ring);
+    printf("ok   playback zero-fills underflows and carries partial input without loss\n");
 }
 
 /*
@@ -308,6 +325,89 @@ static void test_bypass(void)
     printf("ok   bypass passes the raw input through, crossfades and keeps RNNoise warm\n");
 }
 
+/*
+ * Synthetic latency recording: measurement happens exactly where the
+ * serializer serves the first sample, so it must be correct across frame
+ * boundaries, mid-frame positions, silence - and crucially across
+ * latency-cap drops, where the measured frame must be the surviving one,
+ * not the dropped head.
+ */
+static void test_latency_recording(void)
+{
+    FrameRing ring;
+    Playback p;
+    Frame f;
+    int64_t pres = 1000000000; /* arbitrary presentation time, 1 s */
+    int16_t out[FRAME];
+    int i;
+
+    CHECK(frame_ring_init(&ring, 16) == 0, "ring setup");
+    memset(&p, 0, sizeof(p));
+    p.ring = &ring;
+    p.denoiser = denoiser_create();
+    frame_serializer_init(&p.serializer, p.denoiser, 10);
+    atomic_init(&p.underflows, 0UL);
+    atomic_init(&p.dropped, 0UL);
+    atomic_init(&p.latency_last_ns, 0);
+    atomic_init(&p.latency_min_ns, LLONG_MAX);
+    atomic_init(&p.latency_max_ns, LLONG_MIN);
+    atomic_init(&p.latency_count, 0UL);
+    CHECK(p.denoiser, "denoiser_create");
+
+    memset(&f, 0, sizeof(f));
+    f.info.capture_time_ns = 900000000; /* captured 100 ms before presentation */
+    f.info.timestamp_source = TIMESTAMP_ESTIMATED;
+
+    /* Silence: nothing to measure even with a presentation time. */
+    playback_fill(&p, out, FRAME, pres);
+    CHECK(atomic_load(&p.latency_count) == 0, "silence must not be measured");
+
+    /* Frame boundary, the exact-480 case: must be measured. */
+    CHECK(frame_ring_write(&ring, &f) == 1, "write");
+    playback_fill(&p, out, FRAME, pres);
+    CHECK(atomic_load(&p.latency_count) == 1,
+          "frame boundary must be measured (exact-480 case)");
+    CHECK(atomic_load(&p.latency_last_ns) == 100000000,
+          "boundary latency %lld, expected 100 ms", (long long)atomic_load(&p.latency_last_ns));
+
+    /* Mid-frame: drain 240 samples first, then measure the rest. */
+    CHECK(frame_ring_write(&ring, &f) == 1, "write 2");
+    playback_fill(&p, out, 240, 0);
+    playback_fill(&p, out, 240, pres);
+    CHECK(atomic_load(&p.latency_count) == 2, "mid-frame must be measured");
+    CHECK(atomic_load(&p.latency_last_ns) == 100000000 - 5000000,
+          "mid-frame latency %lld, expected 95 ms", (long long)atomic_load(&p.latency_last_ns));
+
+    /* TIMESTAMP_NONE frames produce no measurement. */
+    f.info.timestamp_source = TIMESTAMP_NONE;
+    CHECK(frame_ring_write(&ring, &f) == 1, "write 3");
+    playback_fill(&p, out, FRAME, pres);
+    CHECK(atomic_load(&p.latency_count) == 2, "TIMESTAMP_NONE must not be measured");
+    f.info.timestamp_source = TIMESTAMP_ESTIMATED;
+
+    /* Latency-cap drop: 12 frames queued with a cap of 10. The two
+     * oldest are dropped before serving, so the measurement must use the
+     * surviving third frame - never audio that never played. */
+    frame_ring_free(&ring);
+    CHECK(frame_ring_init(&ring, 16) == 0, "ring reset");
+    frame_serializer_init(&p.serializer, p.denoiser, 10);
+    for (i = 0; i < 12; i++) {
+        f.info.capture_time_ns = 900000000 + (int64_t)i * 10000000; /* 10 ms apart */
+        f.info.sequence = (uint64_t)i;
+        CHECK(frame_ring_write(&ring, &f) == 1, "fill %d", i);
+    }
+    playback_fill(&p, out, FRAME, pres);
+    CHECK(atomic_load(&p.latency_count) == 3, "cap-drop block must be measured");
+    /* survivor is frame 2: captured at 900ms+20ms -> latency 80 ms */
+    CHECK(atomic_load(&p.latency_last_ns) == 80000000,
+          "cap-drop latency %lld, expected 80 ms from the surviving frame",
+          (long long)atomic_load(&p.latency_last_ns));
+
+    denoiser_destroy(p.denoiser);
+    frame_ring_free(&ring);
+    printf("ok   latency recording measures exactly the audio that plays\n");
+}
+
 int main(void)
 {
     make_input();
@@ -316,8 +416,9 @@ int main(void)
     test_output_matches_reference();
     test_first_frame_immediate();
     test_in_place();
-    test_ringbuf();
+    test_playback_continuous();
     test_playback_underflow();
+    test_latency_recording();
     test_bypass();
 
     if (g_failures) {

@@ -59,7 +59,7 @@ static void license_reflow(char *text)
 
 License g_licenses[LICENSE_COUNT] = {
     {"Gimmick Audio Tool", "LICENSE-gimmick-audio-tool.txt",
-     "https://github.com/Yenshu/GAT/blob/main/LICENSE", 1, NULL},
+     "https://github.com/gimmick423/GAT/blob/main/LICENSE", 1, NULL},
     {"RNNoise", "LICENSE-rnnoise.txt",
      "https://github.com/xiph/rnnoise/blob/master/COPYING", 0, NULL},
     {"PortAudio", "LICENSE-portaudio.txt",

@@ -89,7 +89,7 @@ static void close_streams(Engine *e)
     playback_close(&e->playback);
     denoiser_destroy(e->denoiser);
     e->denoiser = NULL;
-    ringbuf_free(&e->ring);
+    frame_ring_free(&e->ring);
     memset(&e->capture, 0, sizeof(e->capture));
     memset(&e->playback, 0, sizeof(e->playback));
 }
@@ -104,7 +104,7 @@ int engine_start(Engine *e, PaDeviceIndex in_dev, PaDeviceIndex out_dev,
         engine_set_err(err, err_size, "%s", i18n_str(STR_ERR_NO_INIT));
         return -1;
     }
-    if (ringbuf_init(&e->ring, ENGINE_RING_CAPACITY) != 0) {
+    if (frame_ring_init(&e->ring, ENGINE_RING_CAPACITY) != 0) {
         engine_set_err(err, err_size, "%s", i18n_str(STR_OUT_OF_MEMORY));
         return -1;
     }
@@ -161,8 +161,14 @@ void engine_stats(Engine *e, EngineStats *s)
     s->running = Pa_IsStreamActive(e->capture.stream) == 1 &&
                  Pa_IsStreamActive(e->playback.stream) == 1;
     s->vad = denoiser_last_vad(e->denoiser);
-    s->buffered = (unsigned long)ringbuf_available(&e->ring);
+    s->buffered = (unsigned long)frame_ring_available(&e->ring) * DENOISER_FRAME_SIZE;
     s->underflows = atomic_load_explicit(&e->playback.underflows, memory_order_relaxed);
     s->dropped = atomic_load_explicit(&e->playback.dropped, memory_order_relaxed);
     s->overflows = atomic_load_explicit(&e->capture.overflows, memory_order_relaxed);
+    s->latency_last_ns = atomic_load_explicit(&e->playback.latency_last_ns, memory_order_relaxed);
+    s->latency_count = atomic_load_explicit(&e->playback.latency_count, memory_order_relaxed);
+    if (s->latency_count > 0) {
+        s->latency_min_ns = atomic_load_explicit(&e->playback.latency_min_ns, memory_order_relaxed);
+        s->latency_max_ns = atomic_load_explicit(&e->playback.latency_max_ns, memory_order_relaxed);
+    }
 }

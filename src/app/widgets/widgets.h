@@ -12,7 +12,7 @@
  * The suede palette they draw with is in app/theme/colors.h.
  */
 
-/* Icon-font glyphs (baked from dejavusans-icons.ttf) for ui_icon_button. */
+/* Icon-font glyph strings for ui_icon_button() (baked from dejavusans-icons.ttf). */
 #define ICON_GEAR    "\xE2\x9A\x99" /* U+2699 GEAR */
 #define ICON_REFRESH "\xE2\x9F\xB3" /* U+27F3 CLOCKWISE GAPPED CIRCLE ARROW */
 
@@ -70,8 +70,7 @@ void ui_tooltip(struct nk_context *ctx, const char *text, struct nk_rect bounds,
 void ui_draw_mic(struct nk_command_buffer *canvas, struct nk_rect box,
                  struct nk_color color, int muted);
 
-/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled.
- * `glyph` is an ICON_* icon-font glyph. */
+/* Hover fill inset by `hot_pad`; greyed and unclickable when !enabled. */
 int ui_icon_button(struct nk_context *ctx, struct nk_rect *cell, const char *glyph,
                    int enabled, struct nk_vec2 hot_pad, UiCursor *cur);
 
