@@ -15,7 +15,7 @@
 #define GAT_VERSION "dev"
 #endif
 
-#define GAT_RELEASES_URL "https://github.com/gimmick423/GAT/releases/latest"
+#define GAT_RELEASES_URL "https://github.com/Yenshu/GAT/releases/latest"
 
 #define LICENSES_W 312.0f
 #define LICENSES_H 380.0f
