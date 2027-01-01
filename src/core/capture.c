@@ -1,36 +1,70 @@
 #include "capture.h"
 
+#include <math.h>
 #include <string.h>
 
+#include "clock.h"
 #include "denoise.h"
+
+
+/*
+ * Estimated capture time of the packet's first sample on the monotonic
+ * clock. adcTime and currentTime share PortAudio's time domain, so their
+ * difference is a true offset from "now"; no PortAudio call is needed
+ * inside the callback at all. Never exact hardware time - hence
+ * TIMESTAMP_ESTIMATED everywhere. Falls back to plain clock_mono_ns()
+ * when the timing info is unusable; the callback never blocks or fails
+ * over timing.
+ */
+int64_t capture_time_ns(const PaStreamCallbackTimeInfo *time_info)
+{
+    int64_t now_ns = clock_mono_ns();
+    double offset_s;
+
+    if (!time_info || time_info->inputBufferAdcTime <= 0.0)
+        return now_ns;
+    offset_s = time_info->inputBufferAdcTime - time_info->currentTime;
+    if (!isfinite(offset_s) || offset_s < -3600.0 || offset_s > 3600.0)
+        return now_ns;
+    return now_ns + (int64_t)llrint(offset_s * 1e9);
+}
 
 static int capture_callback(const void *input, void *output, unsigned long frames,
                             const PaStreamCallbackTimeInfo *time_info,
                             PaStreamCallbackFlags status, void *user)
 {
     Capture *c = (Capture *)user;
-    size_t written;
+    uint32_t packet_flags = 0;
+    size_t emitted;
+    size_t i;
 
     (void)output;
-    (void)time_info;
-    (void)status;
 
     if (!input)
         return paContinue;
-    written = ringbuf_write(c->ring, (const int16_t *)input, frames);
-    if (written < frames)
-        atomic_fetch_add_explicit(&c->overflows, (unsigned long)(frames - written),
-                                  memory_order_relaxed);
+    if (status & paInputOverflow)
+        packet_flags |= FRAME_CAPTURE_OVERFLOW_BEFORE;
+
+    emitted = frame_assembler_feed(&c->assembler, (const int16_t *)input, (size_t)frames,
+                                   capture_time_ns(time_info), packet_flags,
+                                   TIMESTAMP_ESTIMATED, c->out_frames,
+                                   CAPTURE_MAX_PACKET_FRAMES);
+    for (i = 0; i < emitted; i++) {
+        if (frame_ring_write(c->ring, &c->out_frames[i]) == 0)
+            atomic_fetch_add_explicit(&c->overflows, DENOISER_FRAME_SIZE,
+                                      memory_order_relaxed);
+    }
     return paContinue;
 }
 
-PaError capture_open(Capture *c, PaDeviceIndex device, RingBuf *ring)
+PaError capture_open(Capture *c, PaDeviceIndex device, FrameRing *ring)
 {
     PaStreamParameters params;
     const PaDeviceInfo *info = Pa_GetDeviceInfo(device);
 
     memset(c, 0, sizeof(*c));
     atomic_init(&c->overflows, 0UL);
+    frame_assembler_init(&c->assembler);
     c->ring = ring;
     if (!info)
         return paInvalidDevice;

@@ -3,7 +3,7 @@ project(GimmickAudioTool VERSION 0.1.2 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-# MSVC ships <stdatomic.h> (src/core/ringbuf.h) behind this flag (VS 2022 17.5+).
+# MSVC ships <stdatomic.h> (src/core/frame_ring.h) behind this flag (VS 2022 17.5+).
 if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
   add_compile_options(/experimental:c11atomics)
 endif()
@@ -178,7 +178,9 @@ endif()
 set(PLAYBACK_PIPELINE_SOURCES
   src/core/playback.c
   src/core/denoise.c
-  src/core/ringbuf.c
+  src/core/framebuf.c
+  src/core/frame_ring.c
+  src/core/clock.c
 )
 set(I18N_SOURCES
   src/i18n/i18n.c
@@ -219,6 +221,10 @@ endif()
 add_library(gat-core STATIC ${FILTER_SOURCES})
 target_include_directories(gat-core PUBLIC src)
 target_link_libraries(gat-core PUBLIC ${PORTAUDIO_TARGET} rnnoise)
+if(MATH_LIBRARY)
+  # clock.c llrint()
+  target_link_libraries(gat-core PUBLIC ${MATH_LIBRARY})
+endif()
 if(WIN32)
   # SHGetKnownFolderPath + CoTaskMemFree in src/util/settings_path_win32.c
   target_link_libraries(gat-core PUBLIC shell32 ole32)
@@ -384,6 +390,44 @@ if(GAT_BUILD_TESTS)
     gat_warnings(gat-${name}-test)
     add_test(NAME ${name} COMMAND gat-${name}-test)
   endfunction()
+
+  gat_add_test(clock
+    tests/clock_test.c
+    src/core/clock.c
+  )
+
+  gat_add_test(frame
+    tests/frame_test.c
+  )
+
+  gat_add_test(frame_ring
+    tests/frame_ring_test.c
+    src/core/frame_ring.c
+  )
+  if(NOT WIN32)
+    # pthread stress test inside frame_ring_test.c
+    find_package(Threads REQUIRED)
+    target_link_libraries(gat-frame_ring-test PRIVATE Threads::Threads)
+  endif()
+
+  gat_add_test(framebuf
+    tests/framebuf_test.c
+    src/core/framebuf.c
+    src/core/frame_ring.c
+    src/core/denoise.c
+  )
+  target_link_libraries(gat-framebuf-test PRIVATE rnnoise)
+
+  gat_add_test(pipeline
+    tests/pipeline_test.c
+    src/core/capture.c
+    src/core/playback.c
+    src/core/denoise.c
+    src/core/framebuf.c
+    src/core/frame_ring.c
+    src/core/clock.c
+  )
+  target_link_libraries(gat-pipeline-test PRIVATE ${PORTAUDIO_TARGET} rnnoise)
 
   gat_add_test(pcm
     tests/pcm_test.c

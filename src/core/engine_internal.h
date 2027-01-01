@@ -10,10 +10,10 @@
 
 #include "capture.h"
 #include "playback.h"
-#include "ringbuf.h"
+#include "frame_ring.h"
 
 struct Engine {
-    RingBuf ring;
+    FrameRing ring;
     Denoiser *denoiser;
     Capture capture;
     Playback playback;
